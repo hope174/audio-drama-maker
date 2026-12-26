@@ -138,6 +138,8 @@ class Find(Sounds):
         with mock.patch.object(sound_index, "_describe_words", lambda index, words: wanted):
             self.assertEqual([s["path"].stem for s in sound_index.find("rain")], ["rain", "bell", "door"])
             self.assertEqual(sound_index.find("rain", longest=0.1), [])
+            next(s["path"] for s in sound_index.find("rain") if s["path"].stem == "rain").unlink()
+            self.assertEqual([s["path"].stem for s in sound_index.find("rain")], ["bell", "door"])   # a file that is gone
 
 
 if __name__ == "__main__":

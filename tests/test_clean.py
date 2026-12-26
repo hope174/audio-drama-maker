@@ -60,6 +60,11 @@ class PrivateRules(ScriptCase):
         self.assertIn("never to play beep", self.broken("[sound: beep]", "Never play: b*p"))
         self.assertIn('never to use "whisper"', self.broken("Mara (whispering): Hello.", "Never use: whisper"))
 
+    def test_styles_one_person_never_uses(self):
+        self.assertIn('never to use "quiet" for Mara', self.broken("Mara (quiet): Hello.", "Never for Mara: quiet"))
+        self.assertEqual(self.broken("Mara: Hello.\nMara (loud): Hello.", "Never for Mara: quiet"), "")
+        self.assertEqual(self.broken("Mara (quiet): Hello.", "Never for Keeper: quiet"), "")
+
     def test_group_members_are_checked(self):
         self.assertIn("never to play beep", self.broken("[group: bells, chime, beep]\n[sound: bells]", "Never play: beep"))
 

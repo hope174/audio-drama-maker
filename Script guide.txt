@@ -469,10 +469,12 @@ films. One beside a script is for that film alone. Whatever goes against it is l
     Never say: gosh, darn*
     Never play: door-slam*, *creak*
     Never use: echo, whisper
+    Never for Mara: quiet, shout
     Never cast: Narrator
     Always cast: Mara = Jenny, soft
     Not twice within 20 seconds: mug-down*, cloth*
-A star means any ending or beginning. Never use is for styles and effects. The last one is for recordings that should
+A star means any ending or beginning. Never use is for styles and effects. Never for
+is the same for one person's lines, but not their cast line. The last one is for recordings that should
 take turns. Lines starting with # are notes.
 
 

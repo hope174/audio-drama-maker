@@ -296,6 +296,8 @@ def find(words, count=10, longest=None, shortest=None, dry=False, folder=None):
         same = Path(path).stem.lower(), round(seconds, 1)  # the same recording kept in two kinds of file
         if same in seen:
             continue
+        if not Path(path).is_file():
+            continue   # moved or deleted since the last scan, or on a drive that isn't there
         seen.add(same)
         out.append({"path": Path(path), "seconds": seconds, "loudness": loud, "ring": ring, "match": float(best[i])})
         if len(out) == count:

@@ -247,7 +247,7 @@ def cmd_find_sound(args):
     folders = sound_index._folders()
     found = sound_index.find(" ".join(args.words), args.count, args.longest, args.shortest, args.dry, args.folder)
     if not found:
-        print("No sounds fit that.")
+        print("No sounds fit that. If the sounds were moved, run  filmengine\\run.bat index-sounds")
     finder = SoundFinder(SHARED_SOUNDS_DIR)
     for i, sound in enumerate(found, 1):
         name = sound_index.script_name(sound["path"], finder, folders)

@@ -4,6 +4,7 @@
     Never say: gosh, darn*
     Never play: door-slam*, *creak*
     Never use: echo, whisper
+    Never for Mara: quiet, shout
     Never cast: Narrator
     Always cast: Mara = Jenny, soft
     Not twice within 20 seconds: mug-down*, cloth*
@@ -35,6 +36,7 @@ class Rules:
     cast: list = field(default_factory=list)
     voices: list = field(default_factory=list)   # [(name, voice, option words, the line as written)]
     twice: list = field(default_factory=list)    # [(seconds, pattern)]
+    own: list = field(default_factory=list)      # [(name, option word)] for what one person never uses on a line
     unclear: list = field(default_factory=list)  # lines of the file that make no sense
 
 
@@ -69,6 +71,9 @@ def _read(rules, text, where):
             return
         if head in ("never say", "never play", "never use", "never cast"):
             getattr(rules, head.split()[1]).extend(items)
+            return
+        if head.startswith("never for "):
+            rules.own += [(head[len("never for "):], SYNONYMS.get(i, i)) for i in items]
             return
         cast = CAST_LINE.match(rest) if head == "always cast" else None
         if cast:
@@ -114,10 +119,13 @@ def broken(script, rules):
         out += [(source.called_from, f'Your rules say never to use "{word}".')
                 for word in _banned_words(getattr(event, "options", None), rules)]
         if isinstance(event, Line):
+            name = script.cast[event.speaker].name
+            out += [(source.called_from, f'Your rules say never to use "{word}" for {name}.')
+                    for word in event.options.words if (name.lower(), word) in rules.own]
             for pattern in rules.say:
                 found = _said(pattern, event.text)
                 if found:
-                    out.append((source.called_from, f'{script.cast[event.speaker].name} says "{found.group(0)}", which your rules say never to say.'))
+                    out.append((source.called_from, f'{name} says "{found.group(0)}", which your rules say never to say.'))
     return sorted(dict.fromkeys(out), key=lambda note: note[0])
 
 
