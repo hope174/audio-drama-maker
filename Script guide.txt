@@ -26,6 +26,9 @@ How many seconds the film carries on after the last line, while the music fades 
     Format: ogg
 What kind of file to save. The usual format is ogg, and films are normally left that way. You can also use mp3, wav, or all, or list more than one, like Format: ogg, wav
 
+    Even voices: on
+Keeps everyone in the room about as easy to hear, however near or far they stand, so lines don't need a volume. They still come from where they are. Loud and quiet styles still count, and people in other rooms still sound far away. It is off unless you write this.
+
     Scene: The Kitchen
 Marks the start of a scene. It is not spoken. It shows in the timeline file to help you find your place.
 

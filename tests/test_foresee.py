@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from filmengine import render
 from filmengine.stage import Source
-from filmengine.timing import Moved, Said, carried_notes, jump_notes, walk_notes
+from filmengine.timing import Moved, Said, carried_notes, jump_notes, overtaken_notes, unheard_notes, walk_notes
 from test_stage import HOME, ScriptCase
 
 
@@ -52,6 +52,29 @@ class Foreseeing(ScriptCase):
     def test_a_quiet_sound(self):
         self.assertIn("too quiet to hear", self.foreseen("Mara: Hello, all of you.\n[sound: beep, volume 1]"))
 
+    def test_a_line_that_would_startle_someone(self):
+        lines = "Mara: Hello, all of you.\n" * 4 + "Keeper: I am over here.\n"
+        self.assertIn('says "Wait for me."', self.foreseen(lines + "Keeper (volume 300): Wait for me."))
+        self.assertNotIn("startle", self.foreseen(lines + "Keeper (shout, volume 300): Wait for me."))
+        self.assertNotIn("startle", self.foreseen(lines + "Keeper (loud): Wait for me."))
+        self.assertNotIn("startle", self.foreseen(lines + "Keeper (volume 300): Wait for me.\n" * 2))
+
+    def levels(self, setting):
+        script = self.read(setting + HOME + "[put: Mara, ahead 0.4]\n[put: Keeper, back 3]\n[listener: middle]\n"
+                           "Mara: Hello, all of you.\nKeeper: Hello, all of you.\nKeeper (loud): Hello, all of you.\n")
+        with mock.patch.object(render.mixcheck, "loudness_notes", side_effect=lambda speech, *_: self.kept.append(speech) or []):
+            self.kept = []
+            render.foresee(script)
+        return [lv for _, lv, _ in self.kept[0]]
+
+    def test_even_voices(self):
+        near, far, loud, _ = self.levels("")
+        self.assertGreater(near - far, 8)
+        near, far, loud, _ = self.levels("Even voices: on\n")
+        self.assertLess(near - far, 6.1)
+        self.assertGreater(loud - far, 3)   # loud is still louder
+
+
 
 class Notes(unittest.TestCase):
     lines = [Said(0, 2, "L001 Mara", "Hello.", "Hall"), Said(10, 12, "L002 Mara", "Hello again.", "Hall")]
@@ -65,6 +88,18 @@ class Notes(unittest.TestCase):
         moves = [Moved("Mara", 5, 8, "couch", False)]
         self.assertIn("still going for 4.0 seconds", carried_notes([(1, 9, "stir", "Mara")], moves)[0][1])
         self.assertEqual(carried_notes([(1, 5.5, "stir", "Mara"), (1, 9, "stir", "Keeper"), (5, 9, "steps", "Mara")], moves), [])
+
+    def test_overtaking(self):
+        first = Moved("Mara", 0, 5, "hall doorway", True)
+        self.assertIn("1.0 seconds sooner", overtaken_notes([first, Moved("Keeper", 1, 4, "hall doorway", True)])[0][1])
+        for name, begin, end, to in (("Keeper", 1, 6, "hall doorway"), ("Keeper", 1, 4, "sink"), ("Keeper", 0, 4, "hall doorway")):
+            self.assertEqual(overtaken_notes([first, Moved(name, begin, end, to, False)]), [])
+
+    def test_someone_nobody_heard_come_in(self):
+        puts, lines = [(0, "Mara", "hall doorway", "Hall")], [Said(5, 8, "L001 Keeper", "Mara stands in the doorway.", "Hall")]
+        self.assertIn("hasn't been heard yet", unheard_notes(puts, [], lines)[0][1])
+        self.assertEqual(unheard_notes(puts, [Moved("Mara", 5, 7, "sink", False)], lines), [])
+        self.assertEqual(unheard_notes(puts, [], [Said(1, 2, "L000 Mara", "Hello.", "Hall")] + lines), [])
 
     def test_a_jump(self):
         where = {"Mara": [(0.0, 0.0)] * 10 + [(2.0, 0.0)] * 20}

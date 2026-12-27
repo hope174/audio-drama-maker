@@ -6,6 +6,8 @@ Levels are compared with the voices, not with an absolute scale: "6 dB louder th
 voices" means the same whatever the final film volume is.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 
 from .audio import SAMPLE_RATE
@@ -15,6 +17,7 @@ BLOCK = SAMPLE_RATE // 20  # 50 ms
 # How far from the voices something can be before the report mentions it, in dB.
 SOUND_TOO_LOUD = 4.0
 SOUND_TOO_QUIET = -30.0
+SUDDEN, SUDDEN_ALONE = 8.0, 5.0   # a line this far above the voices, and above everything else that person says
 BED_TOO_LOUD = -6.0      # ambience, background, music under the voices
 SCENE_DIFFERENCE = 3.0   # voices in one scene compared with the whole film
 SILENCE_LEVEL = -65.0    # dB below full scale, in the finished film
@@ -101,11 +104,11 @@ def covered_notes(speech, others, mix, voices, own_rooms):
     """Lines with words that something else covers, as (time, words). speech: (start, clip, label, text). others:
     (start, clip, label) of everything that may cover them, as heard. mix and voices are the film before it is turned up, with
     and without the rest. own_rooms: (start, clip) of the reverb of the voices, which covers nothing."""
-    notes = []
-    for start, clip, label, text in speech:
+    def look(line):
+        start, clip, label, text = line
         i, n = int(round(start * SAMPLE_RATE)), len(clip)
         if n < 2 * BLOCK:
-            continue
+            return None
         rest = _slice(mix, 0.0, i / SAMPLE_RATE, n) - _slice(voices, 0.0, i / SAMPLE_RATE, n)
         for room_start, room in own_rooms:
             if room_start < start + n / SAMPLE_RATE and room_start + len(room) / SAMPLE_RATE > start:
@@ -113,10 +116,10 @@ def covered_notes(speech, others, mix, voices, own_rooms):
         clear, speaking = clearness(clip, rest)
         at = np.nonzero(speaking & (clear < CLEAR_ENOUGH))[0]
         if not len(at):
-            continue
+            return None
         groups = [g for g in np.split(at, np.nonzero(np.diff(at) > 4)[0] + 1) if len(g) * 0.05 >= COVERED_SECONDS]
         if not groups:
-            continue
+            return None
         first, seconds = start + groups[0][0] * 0.05, sum(len(g) for g in groups) * 0.05
         power = {}
         for group in groups:
@@ -127,9 +130,11 @@ def covered_notes(speech, others, mix, voices, own_rooms):
                     power[name] = power.get(name, 0.0) + float(piece @ [weight for _, _, weight in BANDS])
         loudest = sorted(power, key=power.get, reverse=True)
         cause = " and ".join(name for name in loudest[:2] if power[name] > power[loudest[0]] / 4) or "something else"
-        notes.append((first, f"{label} is hard to make out for {seconds:.1f} seconds, under {cause}."
-                      + (f' The line is "{text}"' if text else "")))
-    return notes
+        return (first, f"{label} is hard to make out for {seconds:.1f} seconds, under {cause}."
+                + (f' The line is "{text}"' if text else ""))
+
+    with ThreadPoolExecutor(8) as pool:   # several lines at once
+        return [note for note in pool.map(look, speech) if note]
 
 
 def loudness_notes(speech, sounds, voice):
@@ -143,6 +148,17 @@ def loudness_notes(speech, sounds, voice):
             notes.append((start, f"[sound: {label}] is {_db(diff)} louder than the voices."))
         elif diff <= SOUND_TOO_QUIET:
             notes.append((start, f"[sound: {label}] is {_db(diff)} quieter than the voices, and may be too quiet to hear."))
+    return notes
+
+
+def sudden_notes(speech, voice, meant=()):
+    """One line that is far louder than the voices, and than anything else the same person says, unless it is in meant."""
+    notes = []
+    for start, lv, label in speech:
+        same = [other for _, other, name in speech if name != label and name.split(" ", 1)[-1] == label.split(" ", 1)[-1]]
+        if label not in meant and same and lv - voice >= SUDDEN and lv - max(same) >= SUDDEN_ALONE:
+            notes.append((start, f"{label} is suddenly {_db(lv - voice)} louder than the other lines, and may startle someone. "
+                                 "Turn it down unless it is meant to be a shout."))
     return notes
 
 

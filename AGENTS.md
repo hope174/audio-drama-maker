@@ -16,7 +16,7 @@ with `& .\filmengine\run.bat`. In cmd, use `filmengine\run.bat`. From a POSIX sh
    a starter `script.txt` and a `sounds/` folder. Never pass `--open`. It opens Notepad on the
    user's screen. You can also create `films/<film-name>/script.txt` yourself.
    The folder name must always be the film's real title in lowercase with hyphens (the
-   `Title:` "Let Him Sleep" lives in `films/let-him-sleep/`). Decide the title first and use it
+   `Title:` "The Old Mill" lives in `films/the-old-mill/`). Decide the title first and use it
    as the film name. If the title changes later, rename the folder to match.
 2. Write `script.txt`. `Syntax.txt` shows every kind of line with right and wrong examples;
    read it first. `Script guide.txt` explains each option in more detail.
@@ -63,6 +63,10 @@ fixes are quick, and this frees its memory. (It also closes itself after 5 quiet
 - Don't open `Film Maker.bat` or `filmengine.app`. That is the window for people, and it takes
   keyboard focus from the user. Use the commands above instead.
 
+If `films/film notes/Quick film guide.txt` exists, read it first. It is enough for an ordinary film, and says when to open the other files.
+Otherwise, if `films/film notes/Film rules.txt` exists, read that before anything else. It holds every current rule in one place
+and names the few other files worth reading. `ready sounds.txt` beside it has ready-made actions with tested volumes.
+
 If `films/film notes/Voices.md` exists, read it before casting. It lists the voices the user has chosen for
 their regular characters; use those cast lines exactly, and update the file if a voice changes.
 
@@ -104,7 +108,8 @@ These English voices are known to exist and sound distinct. Use the short name i
 - For scenes with people moving about, prefer the stage: `[place:]`, `[spot:]`, `[put:]`, `[move:]`,
   `[door:]`, `[emitter:]` and `at`. Then lines need no angle or distance. See `Syntax.txt`, from PLACES AND
   SPOTS on. `filmengine\run.bat where <film-name> <line>` says where everyone is after that line. Use
-  Follow with `[follow: X]`, so every voice moves as people walk. Use `[follow: X, closely]` only while X keeps still, and put
+  Follow with `[follow: X]`, so every voice moves as people walk. Use `[follow: X, closely]` while X keeps still, and
+  when X goes to another room: X stays centered, and a `[face:]` after each `[move:]` puts what they leave behind them. Otherwise put
   the spots people walk between on different sides, since front right and behind right sound alike. `[walls:]` and `[object:]` give a place real shapes, `[face:]` turns someone and `[pose:]` sits them down. Use
   `[action:]` and `[do: ..., 6 times]` for anything that happens an exact number of times.
 - A whole building is easiest as a map: a text file in plain words, with sizes in feet, brought in with `[map: name]`.
@@ -116,10 +121,11 @@ These English voices are known to exist and sound distinct. Use the short name i
 - Every film is made in 3D for headphones. If `make` prints a line starting `Warning: OpenAL`, the old
   stereo sound was used instead, so tell the user.
 - Give a place `[reverb: ...]` when the real place would have it, such as a hallway, bathroom, stairwell or church. Use the
-  ordinary `[reverb: hallway]` in hallways unless told otherwise, and none in furnished rooms or for distance. Never use the `echo`,
+  ordinary `[reverb: hallway]` in hallways unless told otherwise, and never add any for distance. Never use the `echo`,
   `hall`, `church` or `cave` styles for a place. See REVERB in `Syntax.txt`.
-  `[reverb: real]` works the reverb out from a room's walls, floor and furniture. It is gentle, but use it only where a reverb
-  would be used anyway, or when asked, and don't swap it in for a reverb the user has already approved.
+  Every film uses `[reverb: real]`, which works the reverb out from a room's walls, floor and furniture, in its indoor places:
+  `real, light, dull` in furnished rooms, `real` or `real, bright` in bare ones. Keep it gentle, and keep any reverb the user has
+  already approved for a place. Give indoor places walls and objects, so Steam Audio can hide voices behind tall furniture.
 - Don't add an `Ears:` line unless asked. The head is chosen for the whole computer with `filmengine\run.bat ears`.
 - Use `[pause 1]` to `[pause 3]` between scenes, and end with `[stop all, fade out 4]`.
 - Spoken text is read literally. Write numbers, abbreviations and symbols the way they should be

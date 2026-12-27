@@ -7,6 +7,7 @@ import json
 import random
 import re
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -616,6 +617,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         return max(0.0, total - script.gap)
 
     moves, said = [], []     # for the timing checks: timing.Moved and timing.Said
+    puts = []                # [(time, name, door, scene)] for everyone put at a door or doorway
     marks, scenes = [], []   # [(line number, time)] and [(time, name, line number)]
     for index, event in enumerate(script.events):
         marks.append((source_of[id(event)].called_from, t))
@@ -729,6 +731,8 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
             if event.action in ("place", "put", "listener", "follow", "pose", "face"):
                 log.append(f"{_fmt_time(begin)}  [{_cue_words(event)}]")
                 heard_at.clear()
+                if event.action == "put" and " ".join((event.words.get("to") or "").lower().split()) in world.doors:
+                    puts.append((begin, event.name, event.words["to"], scene))
             if result == "start":
                 for key in details:
                     if key in running:
@@ -826,7 +830,8 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         say(f"Making only {name}.")
     twice = house_rules.load(script.path)
     if plan:
-        return _foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice)
+        notes += timing.unheard_notes(puts, moves, said)
+        return _foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice, script.even_voices)
     say("Mixing...")
     duck = _duck_envelope(speech_spans, int(np.ceil(total * SAMPLE_RATE)) + 1)
 
@@ -875,15 +880,23 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         world.finish(total + 1)
         notes += _stage_notes(world, total, placed, moves, said, scenes)
 
+        lines = []   # for evening out the voices
+
         def put_on_stage(p, placer):
             wear_at(p.start, placer)
             if p.source:
                 p.audio = _on_stage(p.audio, p.source, world, p.start, p.options, placer, p.kind)
+            if script.even_voices and p.kind == "speech":
+                lines.append((p, mixcheck.level(p.audio)))
             return _answers(p, world, placer, script.reverb) if p.dry is not None else []
 
         done = placer.together(work + [partial(put_on_stage, p) for p in placed])
         laid = done[:len(work)]
-        for answers in done[len(work):]:
+        gains = {id(p): gain for p, gain in _evened(world, lines)}
+        for p, answers in zip(list(placed), done[len(work):]):
+            if id(p) in gains:   # its room gets louder or quieter with it
+                for heard in (p, *answers):
+                    heard.audio = heard.audio * np.float32(gains[id(p)])
             placed += answers
         if not part:
             world.check_walks()
@@ -891,7 +904,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         notes += world.notes
     if laid is None:
         laid = placer.together(work)
-    notes += _timing_notes(placed, finished, moves, said, twice)
+    notes += _timing_notes(placed, finished, moves, said, twice) + timing.unheard_notes(puts, moves, said)
     n = int(np.ceil((end - begin) * SAMPLE_RATE)) + 1
     mix = np.zeros((n, 2), dtype=np.float32)
     for p in placed:
@@ -914,14 +927,18 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         _add(mix, dipped, start - begin)
         heard_beds.append((start, dipped, item.name))
 
-    if not part:
-        texts = {s.label: s.text for s in said}
-        answers = [p for p in placed if p.kind == "room"]
-        notes += mixcheck.covered_notes(
-            [(p.start, p.audio, p.label, texts.get(p.label, "")) for p in placed if p.kind == "speech"],
-            [(p.start, p.audio, p.label) for p in placed if p.kind in ("sound", "step")] + heard_beds,
-            mix, voices_only, [(p.start, p.audio) for p in answers if p.label in texts])
-    scale = part and _gains(script.path) or loudness.film_gain(voices_only, mix)
+    with ThreadPoolExecutor(1) as beside:   # finding covered words, while the loudness is measured. Neither changes the mix
+        if not part:
+            texts = {s.label: s.text for s in said}
+            answers = [p for p in placed if p.kind == "room"]
+            covered = beside.submit(
+                mixcheck.covered_notes,
+                [(p.start, p.audio, p.label, texts.get(p.label, "")) for p in placed if p.kind == "speech"],
+                [(p.start, p.audio, p.label) for p in placed if p.kind in ("sound", "step")] + heard_beds,
+                mix, voices_only, [(p.start, p.audio) for p in answers if p.label in texts])
+        scale = part and _gains(script.path) or loudness.film_gain(voices_only, mix)
+        if not part:
+            notes += covered.result()
     mix *= scale
     mix, held_down = loudness.limit(mix)
     if part:
@@ -930,13 +947,15 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         written = [audio.save(mix, Path(f"{base}.{fmt}"), title=f"{script.title}, {name}") for fmt in formats]
         return list(dict.fromkeys(written)), end - begin
     _gains(script.path, scale)
-    check_lines = mixcheck.report(
-        [(p.start, p.audio, p.label, p.scene) for p in placed if p.kind == "speech"],
-        [(p.start, p.audio, p.label, p.scene) for p in placed if p.kind == "sound"],
-        beds, mix, held_down, total, script.ending, notes)
-
-    written = [audio.save(mix, Path(f"{output_base}.{fmt}"), title=script.title,
-                          chapters=_chapters(scenes)) for fmt in formats]
+    with ThreadPoolExecutor(1) as beside:   # the report is written while the film is saved
+        checked = beside.submit(
+            mixcheck.report,
+            [(p.start, p.audio, p.label, p.scene) for p in placed if p.kind == "speech"],
+            [(p.start, p.audio, p.label, p.scene) for p in placed if p.kind == "sound"],
+            beds, mix, held_down, total, script.ending, notes)
+        written = [audio.save(mix, Path(f"{output_base}.{fmt}"), title=script.title,
+                              chapters=_chapters(scenes)) for fmt in formats]
+        check_lines = checked.result()
     timeline_path = Path(f"{output_base} - timeline.txt")
     timeline_path.write_text(
         f"{script.title}\nLength {_fmt_time(total)}\n" + f"{kind}\n" + "\n" + "\n".join(log + check_lines) + "\n", encoding="utf-8")
@@ -1000,7 +1019,7 @@ def _end_after_words(item, last_words, others_stop, notes, log):
 def _timing_notes(placed, finished, moves, said, twice):
     sounds = [timing.Heard(p.start, p.start + audio.seconds(p.audio), p.label, p.scene) for p in placed if p.kind == "sound"]
     loops = [timing.Heard(item.start, item.end, item.name, None) for item in finished if _gapped(item.options)]
-    return timing.walk_notes(moves) + timing.mention_notes(timing.runs(sounds, loops), said) + timing.count_notes(said, sounds) \
+    return timing.walk_notes(moves) + timing.overtaken_notes(moves) + timing.mention_notes(timing.runs(sounds, loops), said) + timing.count_notes(said, sounds) \
         + house_rules.repeats(sounds, twice)
 
 
@@ -1014,24 +1033,59 @@ def _stage_notes(world, total, placed, moves, said, scenes):
     return timing.carried_notes(made, moves) + timing.jump_notes(where, moves, said, cuts, [t for t, _, _ in scenes])
 
 
-def _foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice):
+# With  Even voices: on, how far from the middle of all the lines each kind of line may be, in dB, by how much its styles
+# turn it up. The first that fits is used. They match lines that were set by hand and sounded right.
+EVEN_RANGES = [(2.0, (4.0, 9.0)), (1.2, (0.0, 4.5)), (0.8, (-3.5, 2.5)), (0.0, (-6.0, 2.5))]
+MOST_EVENED = 15.0
+
+
+def _same_room(world, p):
+    """Whether whoever speaks a line is in the open, in the place we listen from, the whole time."""
+    times, index = world._stretch(p.start, audio.seconds(p.audio))
+    return bool((world._place_ids(p.source.character, times) == world._place[index]).all())
+
+
+def _evened(world, lines):
+    """How much to turn each line up or down so that everyone in the room is easy to hear, near or far. lines are (p, its
+    level where it is on the stage). Other rooms are left alone. Returns [(p, gain)]. The world has to be finished first."""
+    if not lines:
+        return []
+    middle, out = float(np.median([level for _, level in lines])), []
+    for p, level in lines:
+        if p.source and p.source.character and _same_room(world, p):
+            least, most = (4.0, 9.0) if "drive" in p.options.effects else next(r for up, r in EVEN_RANGES if p.options.gain >= up)
+            wanted = float(np.clip(level - middle, least, most)) - (level - middle)
+            out.append((p, 10 ** (float(np.clip(wanted, -MOST_EVENED, MOST_EVENED)) / 20)))
+    return out
+
+
+def _foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice, even=False):
     """What the Mix check would say about the walks, the timing and the loudness of each line and sound."""
     if world.here:
         world.finish(total + 1)
         notes = notes + _stage_notes(world, total, placed, moves, said, scenes)
     notes = notes + _timing_notes(placed, finished, moves, said, twice)
-    levels = {"speech": [], "sound": []}
+    levels, lines = {"speech": [], "sound": []}, []
+    meant = set()   # lines the script wants shouted
     for p in placed:
         if p.kind not in levels:
             continue
+        if p.kind == "speech" and "drive" in p.options.effects:
+            meant.add(p.label)
         clip = p.audio[:SAMPLE_RATE] if p.kind == "speech" else p.audio   # a second of a voice is enough to know its level
         if world.here and p.source:
             wear_at(p.start)
             clip = _on_stage(clip, p.source, world, p.start, p.options, placer, p.kind)
         levels[p.kind].append((p.start, mixcheck.level(clip), p.label))
+        if p.kind == "speech":
+            lines.append((p, levels[p.kind][-1][1]))
+    if even and world.here:
+        more = {p.label: 20 * math.log10(gain) for p, gain in _evened(world, lines)}
+        levels["speech"] = [(start, lv + more.get(label, 0.0), label) for start, lv, label in levels["speech"]]
     if levels["speech"]:
         voice = float(np.median([lv for _, lv, _ in levels["speech"]]))
-        notes = notes + mixcheck.loudness_notes(levels["speech"], levels["sound"], voice)
+        notes = notes + mixcheck.loudness_notes(levels["speech"], levels["sound"], voice) \
+            + mixcheck.sudden_notes(levels["speech"], voice, meant)
     words = {s.label: s.text for s in said}
     return sorted((at, " ".join([text] + [f'({label} says "{words[label]}")' for label in words if f"{label} is" in text]))
                   for at, text in notes + world.notes)

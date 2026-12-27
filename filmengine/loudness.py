@@ -5,6 +5,8 @@ find it. Films are set by their voices, so every film's voices are equally loud,
 slam is. The limiter turns the film down smoothly for just the moments that would be too loud.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 from scipy.signal import resample_poly, sosfilt
@@ -44,8 +46,9 @@ def loudness(audio):
     if len(audio) < size:
         audio = np.pad(audio, ((0, size - len(audio)), (0, 0)))
     power = np.zeros(len(audio) + 1)
-    for ear in (0, 1):
-        power[1:] += np.cumsum(sosfilt(K_WEIGHTING, audio[:, ear].astype(np.float64)) ** 2)
+    with ThreadPoolExecutor(2) as pool:   # both ears at once
+        for total in pool.map(lambda ear: np.cumsum(sosfilt(K_WEIGHTING, audio[:, ear].astype(np.float64)) ** 2), (0, 1)):
+            power[1:] += total
     starts = np.arange(0, len(audio) - size + 1, step)
     blocks = (power[starts + size] - power[starts]) / size
 
@@ -72,17 +75,21 @@ def _peaks(audio):
     count = -(-len(audio) // BLOCK)
     out = np.zeros(count)
     piece, margin = 250, 1    # in steps: done a piece at a time, as most are far too quiet to need a closer look
-    for at in range(0, count, piece):
+
+    def look(at):
         begin = max(0, at - margin)
         part = audio[begin * BLOCK:(at + piece + margin) * BLOCK]
         part = np.pad(part, ((0, -len(part) % BLOCK), (0, 0)))
         fine = np.abs(part).max(axis=1)
         if fine.max() < CEILING / 2:
             out[at:at + piece] = fine.reshape(-1, BLOCK).max(axis=1)[at - begin:][:min(piece, count - at)]
-            continue
+            return
         between = np.abs(resample_poly(part, 4, 1, axis=0)).max(axis=1).reshape(-1, 4).max(axis=1)
         steps = np.maximum(fine, between).reshape(-1, BLOCK).max(axis=1)[at - begin:][:piece]
         out[at:at + len(steps)] = steps[:count - at]
+
+    with ThreadPoolExecutor(8) as pool:   # each piece fills in its own part
+        list(pool.map(look, range(0, count, piece)))
     return out
 
 

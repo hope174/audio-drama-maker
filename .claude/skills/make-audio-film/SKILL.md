@@ -6,7 +6,7 @@ description: Quick reference for writing, checking and making an audio film in t
 # Making an audio film quickly
 
 This is a cheat sheet. AGENTS.md has the rules for every film, and the user's private rules, if they exist, are in
-`films/film notes/Film rules.txt`. Read that file first, every time, and follow it over anything here. Look a line
+`films/film notes/Quick film guide.txt`, or `Film rules.txt` if there is no quick guide. Read that first, every time, and follow it over anything here. Look a line
 up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Commands (from the Bash tool, in the project folder)
@@ -15,9 +15,11 @@ up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
   and gets the sound search ready in the background, which can take most of a minute after the computer starts.
 - New folder: `cmd //c "filmengine\run.bat new <film-name>"` (never `--open`)
 - Check: `cmd //c "filmengine\run.bat check <film-name>"`. Exit 0 is fine, 1 is script problems, 2 is an engine bug.
+  A clean check starts fetching the voices by itself, so run it as soon as the script is written, then go over the timing.
 - Make: `cmd //c "filmengine\run.bat make <film-name>"` (never `--play` or `--ask-play`)
 - One scene: add `--scene <name or number>`. Always make the whole film before reporting.
 - Where everyone is after a script line: `cmd //c "filmengine\run.bat where <film-name> <line number>"`
+  It prints a lot. Add `| head -6` unless you need the furniture and spots.
 - Where everyone is heard at a moment of the made film, such as mid-walk: `where <film-name> --at 1:20`
 - Sounds: `cmd //c "filmengine\run.bat find-sound \"<description>\" \"<second description>\" ..."`. Send every missing
   sound in one search, each in its own quotes, and each gets its own list. `words` lists every option word. `voices-off` at the very end.
@@ -28,7 +30,8 @@ up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Workflow
 
-1. Read the film rules, the characters file and the place's notes (house or map file). Skip old scripts.
+1. Read the quick film guide, and only the parts of other notes it points to. Without one, read the film rules, the characters
+   file and the place's notes (house or map file). Skip old scripts.
 2. Choose the title. The folder is the title in lowercase with hyphens.
 3. Plan the room: where everyone stands, where we listen from, and which spots are on clearly different sides.
 4. Write the script. Plan the music for the whole film before writing it in.
@@ -50,7 +53,7 @@ up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 ```
 # A note
 Title: The Title
-Describer = WilliamMultilingual
+Even voices: on                       # near and far people are about as easy to hear, so lines need no volume
 Mara = Emma, soft                     # cast: name = voice, styles
 Keeper = Brian
 
@@ -73,7 +76,7 @@ Sounds and music:
 [sound: name, 3 times, every 3.45, at Mara]         # repeats; the script waits for the last unless nowait
 [sound: name, loop, every 1.5, at spot, up 60]      # beeps every 1.5 s until [stop name]
 [stop name]
-[music: piece, skip 25, volume 60, fade in 6, no duck]
+[music: piece, skip 25, volume 60, fade in 6]  # drops under each line; no duck stops that
 [stop music, fade out 6]                             # the fade ENDS here
 [ambience: name, volume 65, fade in 3, all around]
 [stop all, fade out 8]                               # put [pause 8] before it at the end of a film

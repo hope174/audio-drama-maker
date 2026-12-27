@@ -43,10 +43,14 @@ Right:
     Gap: 0.5
     Ending: 4
     Format: mp3, ogg
+    Even voices: on
     Scene: The Kitchen
 Wrong:
     Gap: half a second
     (Write the number in digits.)
+Wrong:
+    Even voices: a little
+    (It is on or off.)
 
 
 THE CAST

@@ -88,7 +88,7 @@ class Laid(ScriptCase):
     def lay(self, text):
         kept = {}
 
-        def foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice):
+        def foreseen(placed, world, total, placer, wear_at, notes, moves, said, finished, scenes, twice, even=False):
             kept.update(placed=placed, total=total, notes=" ".join(w for _, w in notes), said=said, beds=finished)
             return []
 

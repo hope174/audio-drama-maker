@@ -141,7 +141,7 @@ AUDIO_CHANNELS = {"music": "music", "ambience": "ambience", "ambient": "ambience
 END_AFTER = re.compile(r"^ends?\s+(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds)?\s+after\s+(?:the\s+)?last\s+words?$")
 AT = re.compile(r"^(?:at|beside|next to)\s+(?:the\s+)?(.+)$")
 SOUND_WORDS = {"sound", "sfx", "effect sound", "sound effect", "play"}
-SETTINGS = {"title", "gap", "ending", "format", "cast", "scene", "note", "notes", "author", "by", "3d sound", "ears", "reverb"}
+SETTINGS = {"title", "gap", "ending", "format", "cast", "scene", "note", "notes", "author", "by", "3d sound", "ears", "reverb", "even voices"}
 
 
 def all_option_words():
@@ -458,6 +458,7 @@ class Script:
     ears: str | None = None    # the head to hear the film through, or None for the one chosen on this computer
     reverb: float = 1.0        # how much of every place's reverb is used
     worth_checking: list = field(default_factory=list)   # [(line number, words)], odd things the check noticed
+    even_voices: bool = False  # keep nearness from making a voice in the same room much louder or quieter
     avoid: dict = field(default_factory=dict)     # what not to use -> what to use instead, or ""
     groups: dict = field(default_factory=dict)    # recordings that take turns: name -> [(sound, volume or None)]
 
@@ -671,6 +672,10 @@ def _apply_setting(script, key, value, number):
         if value.lower() in ("off", "no"):  # older scripts may still have this line
             script.notices.append("This script says 3D sound: off, but the old sound has been retired, so the film is made in "
                                   "3D. You can take that line out.")
+    elif key == "even voices":
+        if value.lower() not in ("on", "yes", "off", "no"):
+            raise OptionError("Even voices can be on or off, like  Even voices: on")
+        script.even_voices = value.lower() in ("on", "yes")
     elif key == "ears":
         script.ears = _known_head(value)
     elif key == "reverb":

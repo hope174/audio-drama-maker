@@ -6,6 +6,8 @@ Mix check, as (time, words):
 - mention_notes: a sound that repeats (an alarm, knocking) stops, but a line soon after still talks about it.
 - count_notes: a line counts something out loud, such as three eggs, and the sound for it plays a different
   number of times around then.
+- overtaken_notes: someone sets off after someone else but gets to the same place first.
+- unheard_notes: someone is put in a doorway and talked about there, but was never heard coming.
 - carried_notes: someone walks off while a sound they were making goes on, so it goes along with them.
 - jump_notes: someone is suddenly somewhere else without walking, or the place we listen from changes while someone
   is speaking.
@@ -88,6 +90,31 @@ def walk_notes(moves):
         if seconds > LONG_WALK and move.stretch > STRETCHED:
             notes.append((move.begin, f"{move.name}'s walk to {move.target} is drawn out to {seconds:.0f} seconds, to last as "
                                       "long as the lines after it. If they arrive sooner, put them there where the walk ends."))
+    return notes
+
+
+def overtaken_notes(moves):
+    notes = []
+    for first in moves:
+        for then in moves:
+            if first.name != then.name and first.target.lower() == then.target.lower() \
+                    and first.begin < then.begin < first.end - 0.05 and then.end < first.end - 0.05:
+                notes.append((then.end, f"{then.name} sets off after {first.name} but gets to {then.target} "
+                                        f"{first.end - then.end:.1f} seconds sooner. Start {then.name}'s walk later, or slow it down."))
+    return notes
+
+
+def unheard_notes(puts, moves, lines):
+    """puts: [(when, name, the door or doorway they were put at, scene)]."""
+    notes = []
+    for at, name, door, scene in puts:
+        heard = min([m.begin for m in moves if m.name == name and m.begin >= at]
+                    + [s.start for s in lines if s.label.split(" ", 1)[-1] == name and s.start >= at], default=float("inf"))
+        for line in lines:
+            if at <= line.start < heard and line.scene == scene and re.search(rf"\b{re.escape(name)}\b", line.text):
+                notes.append((line.start, f"{line.label} talks about {name}, who was put at {door} with no footsteps and hasn't been "
+                                          f"heard yet. If {name} has just come in, start them in the room they come from and walk them there."))
+                break
     return notes
 
 
