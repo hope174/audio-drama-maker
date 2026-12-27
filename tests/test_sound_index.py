@@ -135,11 +135,39 @@ class Find(Sounds):
         index.close()
         wanted = np.zeros(512, dtype=np.float32)
         wanted[:3] = 0.1, 0.9, 0.3
-        with mock.patch.object(sound_index, "_describe_words", lambda index, words: wanted):
+        with mock.patch.object(sound_index, "_describe_words", lambda index, many: [wanted if "rain" in words else wanted[::-1] for words in many]):
             self.assertEqual([s["path"].stem for s in sound_index.find("rain")], ["rain", "bell", "door"])
             self.assertEqual(sound_index.find("rain", longest=0.1), [])
+            self.assertEqual(sound_index.find_each(["rain", "rain"], longest=0.1), [[], []])
             next(s["path"] for s in sound_index.find("rain") if s["path"].stem == "rain").unlink()
             self.assertEqual([s["path"].stem for s in sound_index.find("rain")], ["bell", "door"])   # a file that is gone
+
+    def test_several_descriptions_load_the_model_once_and_are_saved(self):
+        self.sound("door.wav")
+        self.scan()
+        asked = []
+
+        def run(command, input, **more):
+            asked.append(input.split("\n")[:-1])
+            lines = [str([float(len(words))] * 512) for words in asked[-1]]
+            return mock.Mock(returncode=0, stdout="a warning\n" + "\n".join(lines) + "\n")
+
+        index = sound_index_worker.connect(sound_index.INDEX)
+        self.addCleanup(index.close)
+        with mock.patch.object(sound_index, "_model", lambda: "model"), mock.patch.object(sound_index.subprocess, "run", run):
+            first = sound_index._describe_words(index, ["A  door", "rain", "a door"])
+            again = sound_index._describe_words(index, ["rain", "bell ringing"])
+        self.assertEqual(asked, [["a door", "rain"], ["bell ringing"]])
+        self.assertEqual([n[0] for n in first + again], [6, 4, 6, 4, 12])
+
+    def test_quoted_descriptions_are_searched_one_by_one(self):
+        from filmengine import __main__ as command
+
+        for words, many in ((["heavy", "door"], ["heavy door"]), (["heavy door", "rain"], ["heavy door", "rain"]),
+                            ('"heavy door" rain "a key"'.split(), ["heavy door", "rain", "a key"]), ('"heavy door"'.split(), ["heavy door"])):
+            with mock.patch.object(sound_index, "find_each", return_value=[[] for _ in many]) as find, mock.patch("builtins.print"):
+                command.main(["find-sound", *words])
+            self.assertEqual(find.call_args.args[0], many)
 
 
 if __name__ == "__main__":

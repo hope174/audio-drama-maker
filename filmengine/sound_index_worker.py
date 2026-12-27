@@ -5,7 +5,8 @@ it finishes goes into the index straight away. Before it opens files it writes d
 or freezes, it is known which files to be careful with.
 
     python sound_index_worker.py scan <index file> <model>
-    python sound_index_worker.py words <model>        (reads one line of words, prints numbers)
+    python sound_index_worker.py words <model>        (reads descriptions, one on a line, prints numbers for each)
+    python sound_index_worker.py wake <name> <revision>    (loads the model once, so that it is quick to load again)
 """
 
 import concurrent.futures
@@ -239,7 +240,14 @@ def main():
         scan(path, clap.describe, lambda name: read(name, ffmpeg))
     elif sys.argv[1] == "words":
         sys.stdin.reconfigure(encoding="utf-8")
-        print(json.dumps(Clap(sys.argv[2], "cpu").words(sys.stdin.readline().strip()).tolist()))
+        many = [line.strip() for line in sys.stdin if line.strip()]
+        clap = Clap(sys.argv[2], "cpu")
+        for words in many:
+            print(json.dumps(clap.words(words).tolist()))
+    elif sys.argv[1] == "wake":
+        from huggingface_hub import snapshot_download
+        Clap(snapshot_download(sys.argv[2], revision=sys.argv[3], local_files_only=True,
+                               allow_patterns=["*.json", "*.txt", "pytorch_model.bin"]), "cpu").words("a door closing")
     elif sys.argv[1] == "fetch":
         from huggingface_hub import snapshot_download
         for attempt in range(5):  # a download that was cut off carries on where it stopped

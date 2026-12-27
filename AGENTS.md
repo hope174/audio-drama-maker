@@ -50,6 +50,7 @@ fixes are quick, and this frees its memory. (It also closes itself after 5 quiet
   feeling words `tender`, `cold`, `angry` and `furious` (Chatterbox Turbo ignores them).
   Read `Local voices.txt`. `voices` lists the ones installed.
 - `filmengine\run.bat find-sound <what it sounds like>` finds sounds by description, such as `find-sound heavy wooden door closing`.
+  For several sounds, put each description in its own quotes in one command. Run `wake-search` when you start a film, so the first search is quick.
   Add `--longest 3`, `--shortest 10`, `--dry` (no echo after it) or `--folder kitchen` to narrow it. The results are guesses: say
   which ones you picked so someone can listen. Sounds the user has already chosen always come first. `index-sounds` adds new files.
 - `filmengine\run.bat sounds` lists built-in sounds and the files in the shared `sounds/` folder.

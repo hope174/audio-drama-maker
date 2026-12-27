@@ -251,30 +251,53 @@ def status():
         index.close()
 
 
-def _describe_words(index, words):
-    key = " ".join(words.lower().split())
-    saved = index.execute("SELECT numbers FROM words WHERE words = ?", (key,)).fetchone()
-    if saved:
-        return np.frombuffer(saved[0], dtype=np.float32)
-    told = subprocess.run([str(PYTHON), str(WORKER), "words", _model()], input=key + "\n", capture_output=True, encoding="utf-8",
-                          creationflags=audio.NO_WINDOW)
-    if told.returncode:
-        raise FilmError("The model that describes sounds could not be started.\n" + told.stderr.strip()[-300:])
-    numbers = np.array(json.loads(told.stdout.strip().splitlines()[-1]), dtype=np.float32)
-    with index:
-        index.execute("INSERT OR REPLACE INTO words VALUES (?, ?)", (key, numbers.tobytes()))
-    return numbers
+def wake():
+    """Start loading the model in a program of its own, and don't wait for it. Windows then keeps the files in memory, so
+    the first search after the computer starts is about as quick as the others. It never downloads anything."""
+    if not (PYTHON.is_file() and INDEX.is_file()):
+        return
+    try:
+        subprocess.Popen([str(PYTHON), str(WORKER), "wake", MODEL, REVISION], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, creationflags=audio.NO_WINDOW)
+    except OSError:
+        pass   # the search loads it
 
 
-def find(words, count=10, longest=None, shortest=None, dry=False, folder=None):
+def _describe_words(index, many):
+    """The numbers for each description. The model is loaded once for all those that aren't saved, or not at all."""
+    keys = [" ".join(words.lower().split()) for words in many]
+    known = {}
+    for key in keys:
+        saved = index.execute("SELECT numbers FROM words WHERE words = ?", (key,)).fetchone()
+        if saved:
+            known[key] = np.frombuffer(saved[0], dtype=np.float32)
+    new = [key for key in dict.fromkeys(keys) if key not in known]
+    if new:
+        told = subprocess.run([str(PYTHON), str(WORKER), "words", _model()], input="\n".join(new) + "\n", capture_output=True,
+                              encoding="utf-8", creationflags=audio.NO_WINDOW)
+        if told.returncode:
+            raise FilmError("The model that describes sounds could not be started.\n" + told.stderr.strip()[-300:])
+        for key, line in zip(new, told.stdout.strip().splitlines()[-len(new):], strict=True):
+            known[key] = np.array(json.loads(line), dtype=np.float32)
+        with index:
+            index.executemany("INSERT OR REPLACE INTO words VALUES (?, ?)", [(key, known[key].tobytes()) for key in new])
+    return [known[key] for key in keys]
+
+
+def find(words, **limits):
     """The sounds closest to a description, best first, as dicts with path, seconds, loudness, ring and match."""
-    if not words.strip():
+    return find_each([words], **limits)[0]
+
+
+def find_each(many, count=10, longest=None, shortest=None, dry=False, folder=None):
+    """What find gives for each of several descriptions, all in one go."""
+    if not many or not all(words.strip() for words in many):
         raise FilmError("Say what to look for, such as:  filmengine\\run.bat find-sound heavy wooden door closing")
     if not status()[0]:
         raise FilmError("The sounds haven't been scanned yet. Do that once with:  filmengine\\run.bat index-sounds")
     index = connect(INDEX)
     try:
-        wanted = _describe_words(index, words)
+        wanted = _describe_words(index, many)
         rules, values = ["state = 'done'"], []
         for rule, value in (("seconds <= ?", longest), ("seconds >= ?", shortest), ("path LIKE ?", folder and f"%{folder}%")):
             if value is not None:
@@ -286,10 +309,14 @@ def find(words, count=10, longest=None, shortest=None, dry=False, folder=None):
     finally:
         index.close()
     if not rows:
-        return []
+        return [[] for _ in many]
     sizes = [len(r[4]) // 1024 for r in rows]   # 512 numbers of two bytes for each window
     numbers = np.frombuffer(b"".join(r[4] for r in rows), dtype=np.float16).reshape(-1, 512).astype(np.float32)
-    best = np.maximum.reduceat(numbers @ wanted, np.cumsum([0] + sizes[:-1]))
+    starts = np.cumsum([0] + sizes[:-1])
+    return [_closest(rows, np.maximum.reduceat(numbers @ one, starts), count) for one in wanted]
+
+
+def _closest(rows, best, count):
     out, seen = [], set()
     for i in np.argsort(-best):
         path, seconds, loud, ring, _ = rows[i]

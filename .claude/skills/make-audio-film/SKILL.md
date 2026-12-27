@@ -11,14 +11,16 @@ up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Commands (from the Bash tool, in the project folder)
 
+- First of all, in the same command that reads the quick film guide: `cmd //c "filmengine\run.bat wake-search"`. It returns at once
+  and gets the sound search ready in the background, which can take most of a minute after the computer starts.
 - New folder: `cmd //c "filmengine\run.bat new <film-name>"` (never `--open`)
 - Check: `cmd //c "filmengine\run.bat check <film-name>"`. Exit 0 is fine, 1 is script problems, 2 is an engine bug.
 - Make: `cmd //c "filmengine\run.bat make <film-name>"` (never `--play` or `--ask-play`)
 - One scene: add `--scene <name or number>`. Always make the whole film before reporting.
 - Where everyone is after a script line: `cmd //c "filmengine\run.bat where <film-name> <line number>"`
 - Where everyone is heard at a moment of the made film, such as mid-walk: `where <film-name> --at 1:20`
-- Sounds: `cmd //c "filmengine\run.bat find-sound <description> <second description> ..."`. Send every missing
-  sound in one search. `words` lists every option word. `voices-off` at the very end.
+- Sounds: `cmd //c "filmengine\run.bat find-sound \"<description>\" \"<second description>\" ..."`. Send every missing
+  sound in one search, each in its own quotes, and each gets its own list. `words` lists every option word. `voices-off` at the very end.
 - Python is not on PATH. Use `"$LOCALAPPDATA/Programs/Python/Python312/python.exe"`. Never run bare `python -`: it
   opens the Windows Store stub and hangs. For a helper script, write it to the scratchpad and run it with that path.
 - Engine tests, only after changing the engine: `python -m unittest discover tests` (about a minute),

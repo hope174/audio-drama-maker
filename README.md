@@ -156,7 +156,9 @@ service. `make` waits for it (`tts.wait_for_early`, a lock on `.cache/speech/ear
 ### Finding sounds by description
 
 `index-sounds` describes every shared sound with the CLAP model (`laion/clap-htsat-unfused`, Apache 2.0, a 615 MB download the first time) and
-measures its length, loudness and how long it rings on. `find-sound` describes the words the same way and lists the closest sounds. Both need
+measures its length, loudness and how long it rings on. `find-sound` describes the words the same way and lists the closest sounds.
+Descriptions in quotes are searched one by one, with the model loaded once. `wake-search` loads it in the background beforehand, because
+the first load after the computer starts can take most of a minute. Both need
 the Python environment of the local voices. Everything stays on the computer.
 
 `sound_index.py` watches over `sound_index_worker.py`, which does the part that can crash. The index is

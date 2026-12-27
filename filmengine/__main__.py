@@ -18,11 +18,14 @@
     python -m filmengine sounds             list built-in and shared sounds
     python -m filmengine index-sounds       scan the shared sounds, so they can be found by description
     python -m filmengine find-sound <words>  find sounds by what they sound like
+    python -m filmengine find-sound "<words>" "<words>"  find several sounds, each on its own
+    python -m filmengine wake-search        get find-sound ready in the background
     python -m filmengine words              list every style, effect and option word
 """
 
 import argparse
 import os
+import re
 import sys
 import time
 import traceback
@@ -240,21 +243,44 @@ def cmd_index_sounds(args):
     print(f"Done. {done} sounds can be found by description, and {bad} were left out. That took {(time.time() - started) / 60:.0f} minutes.")
 
 
+def _descriptions(words):
+    """Descriptions in quotes are searched for one by one. Words without quotes are one description."""
+    if any('"' in word for word in words):   # through cmd from Git Bash, the quotes arrive as part of the words
+        return [quoted or word for quoted, word in re.findall(r'"([^"]*)"|([^\s"]+)', " ".join(words)) if (quoted or word).strip()]
+    return words if any(" " in word.strip() for word in words) else [" ".join(words)]
+
+
 def cmd_find_sound(args):
     from . import sound_index
     from .render import SoundFinder
 
     folders = sound_index._folders()
-    found = sound_index.find(" ".join(args.words), args.count, args.longest, args.shortest, args.dry, args.folder)
+    many = _descriptions(args.words)
+    each = sound_index.find_each(many, args.count or (10 if len(many) == 1 else 5), args.longest, args.shortest, args.dry, args.folder)
+    finder = SoundFinder(SHARED_SOUNDS_DIR)
+    for words, found in zip(many, each):
+        if len(many) > 1:
+            print(f"For {words}:")
+        _print_found(found, finder, folders)
+
+
+def _print_found(found, finder, folders):
+    from . import sound_index
+
     if not found:
         print("No sounds fit that. If the sounds were moved, run  filmengine\\run.bat index-sounds")
-    finder = SoundFinder(SHARED_SOUNDS_DIR)
     for i, sound in enumerate(found, 1):
         name = sound_index.script_name(sound["path"], finder, folders)
         rings = f", rings on for {sound['ring']:.1f} seconds" if sound["ring"] > 0.3 else ", dry"
         print(f"{i}. {name or sound['path'].stem + ' (its name has a comma, so rename it before using it)'}")
         print(f"   {sound['seconds']:.1f} seconds, loudness {sound['loudness'] or -70:.0f}{rings}, match {sound['match'] * 100:.0f}. "
               f"In {sound['path'].parent.name}.")
+
+
+def cmd_wake_search(args):
+    from . import sound_index
+
+    sound_index.wake()
 
 
 def cmd_words(args):
@@ -385,12 +411,15 @@ def main(argv=None):
 
     p = sub.add_parser("find-sound", help="find sounds by what they sound like")
     p.add_argument("words", nargs="+")
-    p.add_argument("--count", type=int, default=10)
+    p.add_argument("--count", type=int, help="how many to list: 10, or 5 for each of several descriptions")
     p.add_argument("--longest", type=float, metavar="SECONDS")
     p.add_argument("--shortest", type=float, metavar="SECONDS")
     p.add_argument("--dry", action="store_true", help="only sounds with no echo or ringing after them")
     p.add_argument("--folder", help="only in folders with this in their name")
     p.set_defaults(func=cmd_find_sound)
+
+    p = sub.add_parser("wake-search", help="load what find-sound needs in the background, so the first search is quick")
+    p.set_defaults(func=cmd_wake_search)
 
     p = sub.add_parser("words", help="list every word a script can use in brackets")
     p.set_defaults(func=cmd_words)
