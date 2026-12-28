@@ -177,7 +177,7 @@ class _OnlyOne:
         except OSError:
             self.file.close()
             raise FilmError("The sounds are already being scanned in another window. See how far it is with  "
-                            "filmengine\\run.bat index-sounds --status")
+                            "dramaengine\\run.bat index-sounds --status")
 
     def __exit__(self, *_):
         self.file.close()
@@ -292,9 +292,9 @@ def find(words, **limits):
 def find_each(many, count=10, longest=None, shortest=None, dry=False, folder=None):
     """What find gives for each of several descriptions, all in one go."""
     if not many or not all(words.strip() for words in many):
-        raise FilmError("Say what to look for, such as:  filmengine\\run.bat find-sound heavy wooden door closing")
+        raise FilmError("Say what to look for, such as:  dramaengine\\run.bat find-sound heavy wooden door closing")
     if not status()[0]:
-        raise FilmError("The sounds haven't been scanned yet. Do that once with:  filmengine\\run.bat index-sounds")
+        raise FilmError("The sounds haven't been scanned yet. Do that once with:  dramaengine\\run.bat index-sounds")
     index = connect(INDEX)
     try:
         wanted = _describe_words(index, many)

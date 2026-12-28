@@ -1,8 +1,8 @@
 """Speaks lines with Chatterbox, a voice model that runs on this computer.
 
 This file is run by the separate Python that has Chatterbox installed (see
-"Local voices.txt"), not by the film engine's own Python, so it must not
-import anything from filmengine.
+"Local voices.txt"), not by the drama engine's own Python, so it must not
+import anything from dramaengine.
 
 Chatterbox sometimes adds, drops or garbles words, most often on very short
 lines. Every take is therefore listened back to with speech recognition, and

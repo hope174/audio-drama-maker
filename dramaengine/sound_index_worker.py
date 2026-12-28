@@ -25,7 +25,7 @@ if __package__:
     from . import loudness
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from filmengine import loudness
+    from dramaengine import loudness
 
 RATE, WINDOW = 48000, 10       # what CLAP listens to: ten seconds at a time
 MOST_WINDOWS = 5               # for a long sound, taken from all the way through it

@@ -10,7 +10,7 @@
     Not twice within 20 seconds: mug-down*, cloth*
     Only when close: hug*, kiss*
 
-A star means any ending, or any beginning. It is looked for beside the drama, beside its series, and in the film notes.
+A star means any ending, or any beginning. It is looked for beside the drama, beside its series, and in the drama notes.
 Whatever breaks a rule is listed as worth checking, not as a mistake, since a drama may do it on purpose.
 """
 

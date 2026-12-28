@@ -1,4 +1,4 @@
-# Film Engine
+# Audio Drama Maker
 
 Turns plain-text scripts into audio dramas: Edge TTS neural voices (or Windows SAPI voices) for the
 characters, plus sound effects, looping music and ambience, voice effects and positional audio.
@@ -15,7 +15,7 @@ soundfile), and only wav/mp3/flac/ogg can be read (via miniaudio).
 
 ## Audio Drama Maker (the window)
 
-`filmengine/app.py` is a wxPython window: a drama list, a script editor, a messages box, and menus
+`dramaengine/app.py` is a wxPython window: a drama list, a script editor, a messages box, and menus
 for inserting characters, lines, sounds, pauses, stops and scenes, plus make, check and play.
 It is built for screen reader users. It only uses native controls (ListBox, TextCtrl, Choice and the
 standard dialogs), puts a mnemonic label before every control, gives every action a menu item and
@@ -25,24 +25,24 @@ the first problem line. Launch it with `Audio Drama Maker.pyw`, which opens thro
 which finds Python itself. The speed, pitch and volume sliders write `rate`, `pitch` and `volume`
 options, and `split_settings` reads them back so a cast line can be edited.
 
-`filmengine/films.py` has the operations the app and the command line share: find, create,
+`dramaengine/dramas.py` has the operations the app and the command line share: find, create,
 check and make a drama, and make a voice sample.
 
 ## Command line
 
-All `.bat` files call `filmengine\run.bat`, which finds Python and runs `python -m filmengine`:
+All `.bat` files call `dramaengine\run.bat`, which finds Python and runs `python -m dramaengine`:
 
-    python -m filmengine make <drama> [--wav] [--play] [--ask-play]
-    python -m filmengine check <drama>
-    python -m filmengine where <drama> [line]
-    python -m filmengine sound-check
-    python -m filmengine new <name> [--open]
-    python -m filmengine voices [british female | en-AU | all] [--refresh]
-    python -m filmengine try <voice> [text...] [--style "whisper, echo"]
-    python -m filmengine films
-    python -m filmengine sounds
-    python -m filmengine words
-    python -m filmengine.check_syntax_file
+    python -m dramaengine make <drama> [--wav] [--play] [--ask-play]
+    python -m dramaengine check <drama>
+    python -m dramaengine where <drama> [line]
+    python -m dramaengine sound-check
+    python -m dramaengine new <name> [--open]
+    python -m dramaengine voices [british female | en-AU | all] [--refresh]
+    python -m dramaengine try <voice> [text...] [--style "whisper, echo"]
+    python -m dramaengine dramas
+    python -m dramaengine sounds
+    python -m dramaengine words
+    python -m dramaengine.check_syntax_file
     python -m unittest discover tests
 
 `<drama>` is a folder name under `audio dramas/`, a folder path, or a script path. Exit codes: 0 OK,
@@ -104,7 +104,7 @@ example doesn't behave as labelled. Run it after any change to the script format
    needs no sound card and plays nothing. OpenAL does direction only; loudness, distance and doors come from
    `effects.py`. `openal3d.works_here` first tests it in a child process (`sound-check --inside`), and any
    failure falls back to the deprecated stereo panning in `effects.OldPlacer`, with a warning
-   (`render.placed_in_3d`). Nothing else may use `OldPlacer`. The DLL, its licence and fixed settings are in `filmengine/openal/`.
+   (`render.placed_in_3d`). Nothing else may use `OldPlacer`. The DLL, its licence and fixed settings are in `dramaengine/openal/`.
 3. The mix is summed in float32 at 44.1 kHz stereo. `loudness.py` sets the voices to -18 LUFS (BS.1770, gated), so
    every drama is equally loud, and a limiter holds true peaks at -1 dB. `render._dip` ducks music under speech,
    most in 300 to 4,000 Hz where words are. `audio.save` writes the result.
@@ -127,7 +127,7 @@ needs the finished mix, so only a whole-drama make does it, not `check`.
 ### Heads and reverb
 
 `Ears.wear(head)` switches the HRTF by resetting the loopback device, and each head is calibrated once. `average` is
-OpenAL's built-in head, and the others are `filmengine/openal/heads/*.mhr`, whose README says how they were made. A drama uses its
+OpenAL's built-in head, and the others are `dramaengine/openal/heads/*.mhr`, whose README says how they were made. A drama uses its
 `Ears:` line, then `ears.txt` (written by the `ears` command, not in git), then `average`. `[ears:]` changes it partway.
 
 `[reverb:]` gives a place a `reverb.Room`, which `reverb.py` turns into settings for OpenAL's EAX reverb. `Ears.room` draws
@@ -144,7 +144,7 @@ drawn sounds, reverbs, and sound files that are slow to open. `Placer._draw_size
 with a short run-up, so an edit only redraws the stretches where something moved.
 
 `make --scene` and `make --lines` (a `render.Part`) lay out the whole drama, then place and mix only what is heard in that stretch. It uses
-the gain of the last whole drama (`.cache/film-gains.json`), so it is as loud as it will be there. Scenes become chapters through ffmpeg.
+the gain of the last whole drama (`.cache/drama-gains.json`), so it is as loud as it will be there. Scenes become chapters through ffmpeg.
 
 ### Several things at once
 
@@ -192,7 +192,7 @@ The remote is https://github.com/hope174/audio-drama-maker (public).
 and zips it with `build/Read me first.txt` (the read-me for downloaders), `Syntax.txt`,
 `Script guide.txt`, `sound-folders.txt`, the example script and empty `dramas` and `sounds` folders.
 Run it with a Python that has `requirements.txt` and `pyinstaller` installed, ideally a venv.
-The output goes to `%TEMP%\film-maker-build`, because OneDrive locks files in the build folders.
+The output goes to `%TEMP%\audio-drama-maker-build`, because OneDrive locks files in the build folders.
 Upload the zip with `gh release create v<version> <zip>`.
 
 When frozen, `paths.py` puts `ROOT` next to the exe and reads `template_script.txt` from the bundle.

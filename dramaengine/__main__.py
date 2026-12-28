@@ -1,26 +1,26 @@
-"""Command line for the film engine. The .bat files in the audio dramas folder call this.
+"""Command line for the drama engine. The .bat files in the audio dramas folder call this.
 
-    python -m filmengine make <drama>        make the audio file for a drama
-    python -m filmengine make <drama> --scene kitchen    make only one scene, by name or number
-    python -m filmengine make <drama> --lines 40 60      make only some lines of the script
-    python -m filmengine check <drama>       look for mistakes without making the drama, then start fetching its voices
-    python -m filmengine where <drama> [line]  say where everyone is after a line of the script
-    python -m filmengine where <drama> --at 1:20  say where everyone is heard at a moment of the finished drama
-    python -m filmengine map <map>          describe a map in words, and look for mistakes in it
-    python -m filmengine map <map> --from stove           what is around something
-    python -m filmengine map <map> --from bed --to stove  the way from one thing to another
-    python -m filmengine sound-check        see if 3D sound works on this computer
-    python -m filmengine ears [name]        list the heads dramas can be heard through, or choose one
-    python -m filmengine new <name>         start a new drama from the template
-    python -m filmengine voices [words]     list voices, e.g. "british female"
-    python -m filmengine try <voice> [text] [--style "whisper, echo"]
-    python -m filmengine voices-off         close the local voice software
-    python -m filmengine sounds             list built-in and shared sounds
-    python -m filmengine index-sounds       scan the shared sounds, so they can be found by description
-    python -m filmengine find-sound <words>  find sounds by what they sound like
-    python -m filmengine find-sound "<words>" "<words>"  find several sounds, each on its own
-    python -m filmengine wake-search        get find-sound ready in the background
-    python -m filmengine words              list every style, effect and option word
+    python -m dramaengine make <drama>        make the audio file for a drama
+    python -m dramaengine make <drama> --scene kitchen    make only one scene, by name or number
+    python -m dramaengine make <drama> --lines 40 60      make only some lines of the script
+    python -m dramaengine check <drama>       look for mistakes without making the drama, then start fetching its voices
+    python -m dramaengine where <drama> [line]  say where everyone is after a line of the script
+    python -m dramaengine where <drama> --at 1:20  say where everyone is heard at a moment of the finished drama
+    python -m dramaengine map <map>          describe a map in words, and look for mistakes in it
+    python -m dramaengine map <map> --from stove           what is around something
+    python -m dramaengine map <map> --from bed --to stove  the way from one thing to another
+    python -m dramaengine sound-check        see if 3D sound works on this computer
+    python -m dramaengine ears [name]        list the heads dramas can be heard through, or choose one
+    python -m dramaengine new <name>         start a new drama from the template
+    python -m dramaengine voices [words]     list voices, e.g. "british female"
+    python -m dramaengine try <voice> [text] [--style "whisper, echo"]
+    python -m dramaengine voices-off         close the local voice software
+    python -m dramaengine sounds             list built-in and shared sounds
+    python -m dramaengine index-sounds       scan the shared sounds, so they can be found by description
+    python -m dramaengine find-sound <words>  find sounds by what they sound like
+    python -m dramaengine find-sound "<words>" "<words>"  find several sounds, each on its own
+    python -m dramaengine wake-search        get find-sound ready in the background
+    python -m dramaengine words              list every style, effect and option word
 """
 
 import argparse
@@ -32,7 +32,7 @@ import traceback
 from pathlib import Path
 
 from .errors import FilmError
-from .films import check_film, create_film, find_script, list_films, make_film
+from .dramas import check_film, create_film, find_script, list_films, make_film
 from .paths import CACHE_DIR, ROOT, SHARED_SOUNDS_DIR
 
 ACCENTS = {"american": "en-US", "us": "en-US", "british": "en-GB", "english": "en-GB", "uk": "en-GB",
@@ -98,7 +98,7 @@ def cmd_check(args):
 
 
 def cmd_where(args):
-    from .films import describe_moment, describe_stage
+    from .dramas import describe_moment, describe_stage
 
     if args.at:
         print(describe_moment(find_script(args.film), args.at))
@@ -107,7 +107,7 @@ def cmd_where(args):
 
 
 def cmd_map(args):
-    from .films import describe_map
+    from .dramas import describe_map
 
     print(describe_map(args.map, args.start, args.end))
 
@@ -128,7 +128,7 @@ def cmd_sound_check(args):
     from . import steam
 
     print("Steam Audio works on this computer." if steam.ready() else
-          "Steam Audio isn't installed, so furniture in the way is worked out more simply. To add it, run:  filmengine\\run.bat steam-audio")
+          "Steam Audio isn't installed, so furniture in the way is worked out more simply. To add it, run:  dramaengine\\run.bat steam-audio")
 
 
 def cmd_steam_audio(args):
@@ -157,7 +157,7 @@ def cmd_ears(args):
         return
     print("Ears you can use: " + ", ".join(known))
     print(f"Chosen now: {openal3d.chosen_head()}")
-    print("To choose, add a name, such as:  filmengine\\run.bat ears studio")
+    print("To choose, add a name, such as:  dramaengine\\run.bat ears studio")
 
 
 def cmd_new(args):
@@ -200,7 +200,7 @@ def cmd_voices(args):
 
 
 def cmd_try(args):
-    from .films import voice_sample
+    from .dramas import voice_sample
 
     written = voice_sample(args.voice, " ".join(args.text), args.style)
     print(f"Playing {args.voice}.")
@@ -268,7 +268,7 @@ def _print_found(found, finder, folders):
     from . import sound_index
 
     if not found:
-        print("No sounds fit that. If the sounds were moved, run  filmengine\\run.bat index-sounds")
+        print("No sounds fit that. If the sounds were moved, run  dramaengine\\run.bat index-sounds")
     for i, sound in enumerate(found, 1):
         name = sound_index.script_name(sound["path"], finder, folders)
         rings = f", rings on for {sound['ring']:.1f} seconds" if sound["ring"] > 0.3 else ", dry"
@@ -334,7 +334,7 @@ def main(argv=None):
         sys.stdout.reconfigure(errors="replace")
     except AttributeError:
         pass
-    parser = argparse.ArgumentParser(prog="filmengine", description="Make audio dramas from scripts.")
+    parser = argparse.ArgumentParser(prog="dramaengine", description="Make audio dramas from scripts.")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("make", help="make the audio file for a drama")
@@ -397,7 +397,7 @@ def main(argv=None):
     p.add_argument("--style", default="", help='for example "whisper, echo"')
     p.set_defaults(func=cmd_try)
 
-    p = sub.add_parser("films", help="list the dramas")
+    p = sub.add_parser("dramas", aliases=["films"], help="list the dramas")
     p.set_defaults(func=lambda a: print("\n".join(list_films()) or "There are no dramas yet."))
 
     p = sub.add_parser("sounds", help="list sounds")

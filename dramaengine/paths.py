@@ -7,10 +7,10 @@ if getattr(sys, "frozen", False):
     # Built as Film Maker.exe: films and sounds sit next to the program,
     # and the engine's own files are unpacked beside its code.
     ROOT = Path(sys.executable).resolve().parent
-    ENGINE_DIR = Path(sys._MEIPASS) / "filmengine"
+    ENGINE_DIR = Path(sys._MEIPASS) / "dramaengine"
 else:
     ROOT = Path(__file__).resolve().parent.parent
-    ENGINE_DIR = ROOT / "filmengine"
+    ENGINE_DIR = ROOT / "dramaengine"
 FILMS_DIR = ROOT / "audio dramas"
 if not FILMS_DIR.exists() and (ROOT / "films").exists():
     FILMS_DIR = ROOT / "films"   # what it was called before December 2026
@@ -19,5 +19,5 @@ SOUND_FOLDERS_FILE = ROOT / "sound-folders.txt"
 EARS_FILE = ROOT / "ears.txt"   # the head chosen on this computer, made by the ears command
 CACHE_DIR = ROOT / ".cache"
 TTS_CACHE_DIR = CACHE_DIR / "speech"
-GAINS_FILE = CACHE_DIR / "film-gains.json"
+GAINS_FILE = CACHE_DIR / "drama-gains.json"
 TEMPLATE = ENGINE_DIR / "template_script.txt"

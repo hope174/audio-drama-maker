@@ -13,9 +13,9 @@ from scipy.io import wavfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from filmengine import audio, mixcheck, render, rules
-from filmengine.audio import SAMPLE_RATE
-from filmengine.timing import Heard
+from dramaengine import audio, mixcheck, render, rules
+from dramaengine.audio import SAMPLE_RATE
+from dramaengine.timing import Heard
 from test_stage import ScriptCase
 
 

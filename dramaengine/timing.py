@@ -30,7 +30,7 @@ NUMBERS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "ei
            "eighteen": 18, "nineteen": 19, "twenty": 20, "a dozen": 12, "one dozen": 12, "two dozen": 24}
 LONG_WALK, STRETCHED = 12.0, 2.5   # a while talking walk this many seconds long, made this many times longer, drags
 CARRIED = 1.0                # seconds a sound may go on after the one who makes it walks away
-LEAP = 0.8                   # how far someone can get in half a second by walking or running, in film distance
+LEAP = 0.8                   # how far someone can get in half a second by walking or running, in stage distance
 PLAIN = {"edited", "loop", "sound", "sounds", "sfx", "effect", "the", "and", "with", "into", "from"}
 COUNTED = re.compile(r"\b(two dozen|a dozen|one dozen|" + "|".join(n for n in NUMBERS if " " not in n)
                      + r"|\d+)\s+((?:[a-z'-]+\s+){0,2}[a-z'-]+)")

@@ -5,6 +5,6 @@ set "NAME=%*"
 if not "%NAME%"=="" goto new
 set /p "NAME=Type a name for the new drama, then press Enter: "
 :new
-call filmengine\run.bat new %NAME% --open
+call dramaengine\run.bat new %NAME% --open
 echo.
 pause

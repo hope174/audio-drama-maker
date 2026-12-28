@@ -11,8 +11,8 @@ from unittest import mock
 import numpy as np
 import soundfile
 
-from filmengine import sound_index, sound_index_worker
-from filmengine.errors import FilmError
+from dramaengine import sound_index, sound_index_worker
+from dramaengine.errors import FilmError
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -21,7 +21,7 @@ WORKER = textwrap.dedent("""
     import os, sys, threading, time
     sys.path.insert(0, sys.argv[1])
     import numpy as np
-    from filmengine import sound_index_worker as w
+    from dramaengine import sound_index_worker as w
     index, log, broken = sys.argv[2], sys.argv[3], sys.argv[4]
     if broken == "always":
         os._exit(3)
@@ -161,7 +161,7 @@ class Find(Sounds):
         self.assertEqual([n[0] for n in first + again], [6, 4, 6, 4, 12])
 
     def test_quoted_descriptions_are_searched_one_by_one(self):
-        from filmengine import __main__ as command
+        from dramaengine import __main__ as command
 
         for words, many in ((["heavy", "door"], ["heavy door"]), (["heavy door", "rain"], ["heavy door", "rain"]),
                             ('"heavy door" rain "a key"'.split(), ["heavy door", "rain", "a key"]), ('"heavy door"'.split(), ["heavy door"])):

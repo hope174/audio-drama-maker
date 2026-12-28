@@ -13,9 +13,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from filmengine import audio, effects, pieces, render, stage
-from filmengine.errors import ScriptErrors
-from filmengine.script import Cue, Line, Sound, parse_script
+from dramaengine import audio, effects, pieces, render, stage
+from dramaengine.errors import ScriptErrors
+from dramaengine.script import Cue, Line, Sound, parse_script
 
 # Nothing the tests make is kept on this computer.
 _kept = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)

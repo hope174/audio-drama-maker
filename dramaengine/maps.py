@@ -15,7 +15,7 @@ them where the script says [map: cottage]. survey() looks for things worth check
 way() say in words what is where, for someone who can't look at a plan.
 
 Every room is seen from above by someone facing its front wall, so ahead is towards the front wall.
-Across the floor, a map is in real measurements and Scale says how many of them make a film distance of 1.
+Across the floor, a map is in real measurements and Scale says how many of them make a stage distance of 1.
 Heights are always real, because the stage measures them in metres.
 """
 
@@ -31,9 +31,9 @@ UNITS = {"feet": FEET, "foot": FEET, "ft": FEET, "inches": FEET / 12, "inch": FE
          "metres": 1.0, "metre": 1.0, "meters": 1.0, "meter": 1.0, "m": 1.0, "cm": 0.01,
          "centimetres": 0.01, "centimeters": 0.01, "yards": 3 * FEET, "yard": 3 * FEET}
 WORDS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-USUAL_SCALE = 5 * FEET      # what a film distance of 1 stands for
+USUAL_SCALE = 5 * FEET      # what a stage distance of 1 stands for
 CEILING = 2.6               # metres, for the part of a square that isn't in an L-shaped room
-STAND = 0.18                # how far from a thing its standing place is, in film distance
+STAND = 0.18                # how far from a thing its standing place is, in stage distance
 SIDES = ("front", "back", "left", "right")
 OPPOSITE = {"front": "back", "back": "front", "left": "right", "right": "left"}
 WAYS = {"front": (0, 1), "back": (0, -1), "left": (-1, 0), "right": (1, 0)}
@@ -73,7 +73,7 @@ class MapError(Exception):
 
 @dataclass
 class Box:
-    """Something in a room. x and y are its middle, from where the room is listened from, in film distance."""
+    """Something in a room. x and y are its middle, from where the room is listened from, in stage distance."""
     name: str
     x: float
     y: float
@@ -130,15 +130,15 @@ class Room:
 class Plan:
     """A map that has been read."""
     name: str = ""
-    scale: float = USUAL_SCALE      # metres in a film distance of 1
+    scale: float = USUAL_SCALE      # metres in a stage distance of 1
     metric: bool = False            # whether the map is written in metres
-    thick: float = 0.0              # walls, in film distance
+    thick: float = 0.0              # walls, in stage distance
     rooms: dict = field(default_factory=dict)
     doors: list = field(default_factory=list)
     extra: list = field(default_factory=list)       # (line, text), stage lines written in the map itself
 
     def far(self, distance):
-        """A film distance in the words a person would use."""
+        """A stage distance in the words a person would use."""
         feet = distance * self.scale / FEET
         if self.metric:
             return f"{distance * self.scale:.1f} metres"
@@ -192,7 +192,7 @@ class _Reader:
                     if scaled or plan.rooms:
                         raise MapError("Write Scale once, above the first room.")
                     if not re.fullmatch(LENGTH, _plain(rest)) or not _metres(_plain(rest)):
-                        raise MapError("Say how far a film distance of 1 is, like  Scale: 5 feet")
+                        raise MapError("Say how far a stage distance of 1 is, like  Scale: 5 feet")
                     plan.scale, scaled = _metres(_plain(rest)), True
                     plan.metric = bool(re.search(r"\b(m|cm|metres?|meters?|centimet(er|re)s)$", _plain(rest)))
                 elif key == "walls" and not plan.rooms:
@@ -398,7 +398,7 @@ class _Reader:
         return sizes, others
 
     def _across_sizes(self, sizes, usual):
-        """Width and depth in film distance, from what was given or the usual size in feet."""
+        """Width and depth in stage distance, from what was given or the usual size in feet."""
         both = [sizes.get(word, feet * FEET) / self.plan.scale for word, feet in zip(("wide", "deep"), usual)]
         if min(both) <= 0:
             raise MapError("A size has to be more than zero.")

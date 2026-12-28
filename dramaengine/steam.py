@@ -237,7 +237,7 @@ def self_test():
 
 
 def _try_out():
-    start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "filmengine"]
+    start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "dramaengine"]
     try:
         result = subprocess.run(start + ["steam-audio", "--inside"], cwd=str(ROOT), capture_output=True, text=True,
                                 timeout=TEST_SECONDS, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL)

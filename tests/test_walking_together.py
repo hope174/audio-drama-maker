@@ -12,9 +12,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from filmengine import render
-from filmengine.script import parse_options
-from filmengine.stage import Source
+from dramaengine import render
+from dramaengine.script import parse_options
+from dramaengine.stage import Source
 from test_stage import ScriptCase
 
 HOUSE = """[place: Office]

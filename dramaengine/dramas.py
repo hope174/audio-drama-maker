@@ -152,7 +152,7 @@ def describe_map(name, start=None, end=None):
     path = given if given.is_file() else find_shared(f"{name} map", FILMS_DIR / "map" / "script.txt") or find_shared(
         name, FILMS_DIR / "map" / "script.txt")
     if path is None:
-        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the audio dramas folder or in film notes.')
+        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the audio dramas folder or in drama notes.')
     lines = read_text(path).splitlines()
     problems = []
     plan = maps.read_map(lines, lambda number, message: problems.append(ScriptProblem(number, lines[number - 1], message)))

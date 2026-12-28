@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from filmengine import acoustics, openal3d, render, reverb, shapes, steam
+from dramaengine import acoustics, openal3d, render, reverb, shapes, steam
 from tests.test_stage import ScriptCase, WholeFilm
 
 WALLS = (-1.5, 1.5, -1.8, 1.8)

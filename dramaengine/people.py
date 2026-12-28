@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 
 from .errors import FilmError
 
-ARM = 0.7               # how far someone can reach, in film distance
+ARM = 0.7               # how far someone can reach, in stage distance
 ARMS = 1.0              # how far two people can hand something to each other
 DOOR_NEAR = 0.9         # nobody further than this from a door can have opened it
 HANDS = 2

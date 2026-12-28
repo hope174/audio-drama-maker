@@ -129,7 +129,7 @@ def speak_early(requests):
 
 def start_early(script_path):
     """Begin speak_early for a drama in a program of its own, and don't wait for it."""
-    start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "filmengine"]
+    start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "dramaengine"]
     try:
         subprocess.Popen(start + ["speak-early", str(script_path)], cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)

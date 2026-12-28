@@ -13,8 +13,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from filmengine import audio, effects, openal3d, pieces, render
-from filmengine.errors import FilmError
+from dramaengine import audio, effects, openal3d, pieces, render
+from dramaengine.errors import FilmError
 from test_stage import ScriptCase, WholeFilm
 
 REASON = openal3d.works_here()

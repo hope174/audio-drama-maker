@@ -11,8 +11,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from filmengine import effects, openal3d, render
-from filmengine.script import parse_options
+from dramaengine import effects, openal3d, render
+from dramaengine.script import parse_options
 from test_stage import HOME, ScriptCase, WholeFilm
 
 REASON = openal3d.works_here()

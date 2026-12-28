@@ -1,6 +1,6 @@
 """Checks that every example in Syntax.txt behaves the way the file says.
 
-    python -m filmengine.check_syntax_file
+    python -m dramaengine.check_syntax_file
 
 "Right:" and "Example:" blocks must work. "Wrong:" blocks must be reported as
 problems. "Wrong, and the engine will not warn you:" blocks must not be.

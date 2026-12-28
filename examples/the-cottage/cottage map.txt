@@ -1,5 +1,5 @@
 # A small house, as an example of a map. The script beside this one uses it with  [map: cottage]
-# To hear it described, run:  filmengine\run.bat map "examples/the-cottage/cottage map.txt"
+# To hear it described, run:  dramaengine\run.bat map "examples/the-cottage/cottage map.txt"
 
 Map: The Cottage
 Scale: 5 feet

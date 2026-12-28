@@ -5,7 +5,7 @@ reflection from each wall, the floor and the ceiling comes from (the image sourc
 drawn by OpenAL like every other reverb. Everything is kept gentle on purpose: a real empty room has far more
 reverb than is pleasant to listen to in a drama.
 
-Across the floor, lengths come in as film distance, and heights in metres, as in shapes.py.
+Across the floor, lengths come in as stage distance, and heights in metres, as in shapes.py.
 """
 
 from dataclasses import dataclass
@@ -15,7 +15,7 @@ import numpy as np
 
 from .errors import FilmError
 
-METRES = 1.524           # what a film distance of 1 stands for: five feet, as in maps.py
+METRES = 1.524           # what a stage distance of 1 stands for: five feet, as in maps.py
 CEILING = 2.5
 SPEED = 343.0
 BANDS = [125, 250, 500, 1000, 2000, 4000]

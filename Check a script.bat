@@ -1,13 +1,13 @@
 @echo off
 rem Looks for mistakes in a script without making the drama.
 cd /d "%~dp0"
-set "FILM=%~1"
-if not "%FILM%"=="" goto check
+set "DRAMA=%~1"
+if not "%DRAMA%"=="" goto check
 echo These are the dramas:
-call filmengine\run.bat films
+call dramaengine\run.bat dramas
 echo.
-set /p "FILM=Type the name of the drama to check, then press Enter: "
+set /p "DRAMA=Type the name of the drama to check, then press Enter: "
 :check
-call filmengine\run.bat check "%FILM%"
+call dramaengine\run.bat check "%DRAMA%"
 echo.
 pause

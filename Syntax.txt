@@ -4,7 +4,7 @@ This file shows how every kind of line in a script should look.
 Examples are indented. "Right" shows a line that works. "Wrong" shows a common
 mistake, with the reason after it, so you know what to look out for.
 For a longer explanation of each part, see Script guide.txt.
-To see every word you can use in brackets, run:  filmengine\run.bat words
+To see every word you can use in brackets, run:  dramaengine\run.bat words
 
 
 THE SHAPE OF A SCRIPT

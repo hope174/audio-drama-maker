@@ -1,6 +1,6 @@
 """Audio Drama Maker: a small window for writing and making dramas.
 
-    python -m filmengine.app
+    python -m dramaengine.app
 
 Built for screen reader users. Only standard Windows controls are used,
 because screen readers read those properly. Every control has a text label
@@ -17,7 +17,7 @@ import traceback
 
 import wx
 
-from . import audio, builtin_sounds, films, voices
+from . import audio, builtin_sounds, dramas, voices
 from .errors import FilmError, ScriptErrors
 from .paths import CACHE_DIR, ROOT
 from .script import CAST_LINE, Line
@@ -841,11 +841,11 @@ class FilmMaker(wx.Frame):
     def open_doc(self, name):
         os.startfile(ROOT / name)
 
-    # ---------- films and the script
+    # ---------- dramas and the script
 
     def refresh_films(self, select=None):
         current = select or (self.script_path.parent.name if self.script_path else None)
-        names = films.list_films()
+        names = dramas.list_films()
         self.film_list.Set(names)
         if not names:
             self.say("There are no dramas yet. Press Control N to start one.")
@@ -860,7 +860,7 @@ class FilmMaker(wx.Frame):
 
     def load_film(self, name):
         try:
-            path = films.find_script(name)
+            path = dramas.find_script(name)
         except FilmError as e:
             self.tell(str(e))
             return
@@ -926,7 +926,7 @@ class FilmMaker(wx.Frame):
                 return
             name = d.GetValue()
         try:
-            script = films.create_film(name)
+            script = dramas.create_film(name)
         except FilmError as e:
             self.tell(str(e), "New drama")
             return
@@ -969,7 +969,7 @@ class FilmMaker(wx.Frame):
                 self.warnings.append(text)
             self.say(text)
 
-        self.run_in_background(lambda: films.make_film(path, say=say, part=part),
+        self.run_in_background(lambda: dramas.make_film(path, say=say, part=part),
                                lambda result, error: self.made(result, error, part))
 
     def made(self, result, error, part=None):
@@ -993,7 +993,7 @@ class FilmMaker(wx.Frame):
         self.save()
         self.say("Checking the script...")
         path = self.script_path
-        self.run_in_background(lambda: films.check_film(path), self.checked)
+        self.run_in_background(lambda: dramas.check_film(path), self.checked)
 
     def checked(self, script, error):
         if error:
@@ -1014,7 +1014,7 @@ class FilmMaker(wx.Frame):
     def on_play(self, event):
         if not self.need_film():
             return
-        finished = films.finished_files(self.script_path.parent)
+        finished = dramas.finished_files(self.script_path.parent)
         if not finished:
             self.tell("This drama hasn't been made yet. Press F5 to make it.")
             return
@@ -1242,7 +1242,7 @@ class FilmMaker(wx.Frame):
         """The names set up above the cursor, including the cursor's own line."""
         line, _ = self.current_line()
         everything = self.editor.GetValue().split("\n")
-        names = films.stage_names("\n".join(everything[:line + 1]), self.script_path)
+        names = dramas.stage_names("\n".join(everything[:line + 1]), self.script_path)
         # The cast can be anywhere in the script.
         names["characters"] = self.cast_names() + [n for n in names["characters"] if n not in self.cast_names()]
         return names
@@ -1280,7 +1280,7 @@ class FilmMaker(wx.Frame):
         copy = self.script_path.with_name(".where.tmp")
         try:
             copy.write_text(self.editor.GetValue(), encoding="utf-8")
-            text = films.describe_stage(copy, line + 1)
+            text = dramas.describe_stage(copy, line + 1)
         except ScriptErrors as e:
             self.show_problems(e, "Fix these first")
             return
@@ -1311,7 +1311,7 @@ class FilmMaker(wx.Frame):
             else:
                 os.startfile(path)
 
-        self.run_in_background(lambda: films.voice_sample(voice, text, style), done)
+        self.run_in_background(lambda: dramas.voice_sample(voice, text, style), done)
 
     def on_try_voice(self, event):
         dialog = FormDialog(self, "Try a voice")

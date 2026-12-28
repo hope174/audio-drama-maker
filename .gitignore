@@ -3,12 +3,13 @@
 __pycache__/
 *.pyc
 
-# The films themselves stay private, on this computer only.
+# The dramas themselves stay private, on this computer only.
 audio dramas/
+drama notes/
 film notes/
 films/
 
-# Finished films and line lists, made again from the script at any time.
+# Finished dramas and line lists, made again from the script at any time.
 **/output/
 **/lines.txt
 
@@ -21,7 +22,7 @@ music/
 sounds/*
 !sounds/Put shared sounds here.txt
 
-# Whose ears films are made for on this computer.
+# Whose ears dramas are made for on this computer.
 ears.txt
 
 # Any other audio, wherever it is.

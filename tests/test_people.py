@@ -9,8 +9,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from filmengine import render
-from filmengine.errors import ScriptErrors
+from dramaengine import render
+from dramaengine.errors import ScriptErrors
 from test_stage import ScriptCase, WholeFilm
 
 ROOMS = """[place: Kitchen]

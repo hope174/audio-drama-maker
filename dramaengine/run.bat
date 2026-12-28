@@ -1,5 +1,5 @@
 @echo off
-rem Runs the film engine with whatever arguments it is given.
+rem Runs the drama engine with whatever arguments it is given.
 set "PYTHONIOENCODING=utf-8"
 call "%~dp0findpython.bat"
 if not defined PY (
@@ -12,7 +12,7 @@ if errorlevel 1 (
     exit /b 1
 )
 pushd "%~dp0.."
-%PY% -m filmengine %*
+%PY% -m dramaengine %*
 set "CODE=%ERRORLEVEL%"
 popd
 exit /b %CODE%

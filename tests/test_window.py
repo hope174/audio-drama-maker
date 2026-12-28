@@ -34,19 +34,19 @@ Mara: Hello.
 class Dialogs(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from filmengine import app
+        from dramaengine import app
         cls.module = app
         cls.app = wx.App()
 
     def setUp(self):
-        from filmengine import films
+        from dramaengine import dramas
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.script = Path(folder.name) / "test" / "script.txt"
         self.script.parent.mkdir()
         self.script.write_text(SCRIPT, encoding="utf-8")
         for name, value in (("list_films", lambda: ["test"]), ("find_script", lambda n: self.script)):
-            patch = mock.patch.object(films, name, value)
+            patch = mock.patch.object(dramas, name, value)
             patch.start()
             self.addCleanup(patch.stop)
         self.frame = self.module.FilmMaker()
@@ -119,8 +119,8 @@ class Dialogs(unittest.TestCase):
         ]:
             with self.subTest(expected):
                 self.assertEqual(self.insert(dialog, change), expected)
-        from filmengine import render
-        from filmengine.script import parse_script
+        from dramaengine import render
+        from dramaengine.script import parse_script
         self.script.write_text(self.frame.editor.GetValue() + "\nKeeper: Done.\n", encoding="utf-8")
         self.assertEqual(render.rehearse(parse_script(self.script))[1], [])
 
@@ -148,7 +148,7 @@ class Dialogs(unittest.TestCase):
     def test_making_only_the_scene_the_cursor_is_in(self):
         asked = []
         with mock.patch.object(self.frame, "run_in_background", lambda work, done: (work(), done(([Path("a.ogg")], 5.0), None))), \
-                mock.patch.object(self.module.films, "make_film", lambda path, say, part: asked.append(part)), \
+                mock.patch.object(self.module.dramas, "make_film", lambda path, say, part: asked.append(part)), \
                 mock.patch.object(self.module.wx, "MessageBox", lambda text, *a: asked.append(text)):
             self.frame.goto_line(11)
             self.frame.on_make_scene(None)

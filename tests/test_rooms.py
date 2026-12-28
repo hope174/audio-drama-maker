@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from filmengine import openal3d, render, reverb
+from dramaengine import openal3d, render, reverb
 from test_stage import HOME, ScriptCase, WholeFilm
 
 REASON = openal3d.works_here()

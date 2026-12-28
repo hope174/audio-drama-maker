@@ -493,7 +493,7 @@ def works_here():
     so even a crash or a freeze inside OpenAL can't hurt Audio Drama Maker."""
     global _verdict
     if _verdict is None:
-        start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "filmengine"]
+        start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "dramaengine"]
         try:
             result = subprocess.run(start + ["sound-check", "--inside"], cwd=str(ROOT), capture_output=True, text=True,
                                     timeout=TEST_SECONDS, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL)

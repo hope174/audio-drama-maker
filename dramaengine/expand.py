@@ -49,7 +49,7 @@ class Action:
 def use_folders(script_path):
     """Where shared files are looked for: beside the drama, beside its series, then the audio dramas folder."""
     film = Path(script_path).resolve().parent
-    return [film, film.parent, FILMS_DIR / "film notes", FILMS_DIR]
+    return [film, film.parent, FILMS_DIR / "drama notes", FILMS_DIR]
 
 
 def find_shared(name, script_path):
