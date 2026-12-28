@@ -2,7 +2,7 @@
 
 
 class FilmError(Exception):
-    """A problem we can explain to the person making the film."""
+    """A problem we can explain to the person making the drama."""
 
 
 class ScriptProblem:

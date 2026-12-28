@@ -1,9 +1,9 @@
-"""Build Film Maker.exe and pack it, with the guides, into a zip for a GitHub release.
+"""Build Audio Drama Maker.exe and pack it, with the guides, into a zip for a GitHub release.
 
     python build/make_release.py 1.0.0
 
 Run it with a Python that has requirements.txt and pyinstaller installed.
-The zip is written to %TEMP%\film-maker-build\dist\Film-Maker-<version>-windows.zip.
+The zip is written to %TEMP%\film-maker-build\dist\Audio-Drama-Maker-<version>-windows.zip.
 """
 
 import shutil
@@ -35,24 +35,24 @@ def main():
     shutil.rmtree(WORK, ignore_errors=True)
     subprocess.run([
         sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
-        "--name", "Film Maker",
+        "--name", "Audio Drama Maker",
         "--distpath", str(DIST), "--workpath", str(WORK), "--specpath", str(WORK),
         "--add-data", f"{ROOT / 'filmengine' / 'template_script.txt'};filmengine",
         "--add-data", f"{ROOT / 'filmengine' / 'openal'};filmengine/openal",
         "--collect-data", "edge_tts", "--collect-data", "certifi",
         "--collect-all", "pyroomacoustics",
-        str(ROOT / "Film Maker.pyw"),
+        str(ROOT / "Audio Drama Maker.pyw"),
     ], check=True)
 
-    app = DIST / "Film Maker"
+    app = DIST / "Audio Drama Maker"
     for name in FILES:
         target = app / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
     shutil.copy2(BUILD / "Read me first.txt", app / "Read me first.txt")
-    (app / "films").mkdir(exist_ok=True)
+    (app / "audio dramas").mkdir(exist_ok=True)
 
-    zip_path = shutil.make_archive(str(DIST / f"Film-Maker-{version}-windows"), "zip", DIST, "Film Maker")
+    zip_path = shutil.make_archive(str(DIST / f"Audio-Drama-Maker-{version}-windows"), "zip", DIST, "Audio Drama Maker")
     print(f"Made {zip_path}")
 
 

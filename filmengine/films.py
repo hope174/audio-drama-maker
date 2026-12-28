@@ -1,4 +1,4 @@
-"""Finding, creating and making films. Shared by the command line and the app."""
+"""Finding, creating and making dramas. Shared by the command line and the app."""
 
 import difflib
 from pathlib import Path
@@ -15,9 +15,9 @@ def list_films():
 
 
 def find_script(name):
-    """A film's script from its folder name, a folder path or a script path."""
+    """A drama's script from its folder name, a folder path or a script path."""
     if not name:
-        raise FilmError("Tell me which film. For example:  Make a film.bat  the-lighthouse")
+        raise FilmError("Tell me which drama. For example:  Make an audio drama.bat  the-lighthouse")
     given = Path(name.strip().strip('"'))
     if given.is_file():
         return given.resolve()
@@ -28,11 +28,11 @@ def find_script(name):
             return script_in(FILMS_DIR / folder_name)
     names = list_films()
     close = difflib.get_close_matches(name.lower(), [n.lower() for n in names], n=1, cutoff=0.5)
-    message = f'There is no film called "{name}" in the films folder.'
+    message = f'There is no drama called "{name}" in the audio dramas folder.'
     if close:
         message += f" Did you mean {close[0]}?"
     elif names:
-        message += " The films are: " + ", ".join(names) + "."
+        message += " The dramas are: " + ", ".join(names) + "."
     raise FilmError(message)
 
 
@@ -43,23 +43,23 @@ def script_in(folder):
     texts = [f for f in folder.glob("*.txt") if "timeline" not in f.name.lower() and f.name.lower() != "lines.txt"]
     if len(texts) == 1:
         return texts[0]
-    raise FilmError(f"The folder {folder.name} needs a file called script.txt with the film's script in it.")
+    raise FilmError(f"The folder {folder.name} needs a file called script.txt with the drama's script in it.")
 
 
 def create_film(name):
-    """Make a new film folder with a starter script. Returns the script's path."""
+    """Make a new drama folder with a starter script. Returns the script's path."""
     name = name.strip()
     if not name:
-        raise FilmError("Give the new film a name, for example: the haunted house")
+        raise FilmError("Give the new drama a name, for example: the haunted house")
     folder_name = "-".join(name.lower().split())
     if any(c in folder_name for c in '<>:"/\\|?*'):
-        raise FilmError('A film name can\'t have any of these in it:  < > : " / \\ | ? *')
+        raise FilmError('A drama name can\'t have any of these in it:  < > : " / \\ | ? *')
     folder = FILMS_DIR / folder_name
     if folder.exists():
-        raise FilmError(f"There is already a film called {folder_name}. Pick another name.")
+        raise FilmError(f"There is already a drama called {folder_name}. Pick another name.")
     (folder / "sounds").mkdir(parents=True)
-    (folder / "sounds" / "put this film's sound files here.txt").write_text(
-        "Put sound files for this film in this folder (wav, mp3, ogg or flac).\n"
+    (folder / "sounds" / "put this drama's sound files here.txt").write_text(
+        "Put sound files for this drama in this folder (wav, mp3, ogg or flac).\n"
         "In the script, use the file name without the ending, for example [sound: door-slam]\n",
         encoding="utf-8")
     template = TEMPLATE.read_text(encoding="utf-8").replace("{title}", name.title())
@@ -69,8 +69,8 @@ def create_film(name):
 
 
 def make_film(script_path, say=print, wav=False, part=None):
-    """Read and make a film. Returns (written files, length in seconds). part is a render.Part, to make only
-    some of it. That goes in output/parts and leaves the finished film alone."""
+    """Read and make a drama. Returns (written files, length in seconds). part is a render.Part, to make only
+    some of it. That goes in output/parts and leaves the finished drama alone."""
     from . import render
     from .script import parse_script
 
@@ -82,7 +82,7 @@ def make_film(script_path, say=print, wav=False, part=None):
 
 def check_film(script_path):
     """Look for problems. Returns the parsed script, with what is worth checking in worth_checking, as (line number,
-    words), and in foreseen, as (about when in the film, words). Raises ScriptErrors."""
+    words), and in foreseen, as (about when in the drama, words). Raises ScriptErrors."""
     from . import render
     from .script import parse_script
 
@@ -103,7 +103,7 @@ def describe_stage(script_path, line_number=None):
 
 
 def describe_moment(script_path, when):
-    """Where everyone is heard from at a moment of the finished film, such as "1:20", from what the last make saved."""
+    """Where everyone is heard from at a moment of the finished drama, such as "1:20", from what the last make saved."""
     import json
     import re
 
@@ -118,11 +118,11 @@ def describe_moment(script_path, when):
     script = parse_script(script_path)
     saved = script_path.parent / "output" / f"{safe_filename(script.title)} - positions.json"
     if not saved.is_file():
-        raise FilmError("Make the whole film first. Where everyone is at each moment is saved when it is made.")
+        raise FilmError("Make the whole drama first. Where everyone is at each moment is saved when it is made.")
     data = json.loads(saved.read_text(encoding="utf-8"))
     first = next(iter(data["people"].values()), [])
     if t > len(first) * data["step"]:
-        raise FilmError(f"The film is only {len(first) * data['step'] / 60:.0f} minutes long.")
+        raise FilmError(f"The drama is only {len(first) * data['step'] / 60:.0f} minutes long.")
     i = min(int(round(t / data["step"])), len(first) - 1)
     minutes, seconds = divmod(t, 60)
     out = [f"At {int(minutes)}:{seconds:04.1f}:"]
@@ -152,7 +152,7 @@ def describe_map(name, start=None, end=None):
     path = given if given.is_file() else find_shared(f"{name} map", FILMS_DIR / "map" / "script.txt") or find_shared(
         name, FILMS_DIR / "map" / "script.txt")
     if path is None:
-        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the films folder or in film notes.')
+        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the audio dramas folder or in film notes.')
     lines = read_text(path).splitlines()
     problems = []
     plan = maps.read_map(lines, lambda number, message: problems.append(ScriptProblem(number, lines[number - 1], message)))
@@ -215,7 +215,7 @@ def voice_sample(voice, text="", style=""):
 
 
 def finished_files(folder):
-    """The film's finished audio files, newest first."""
+    """The drama's finished audio files, newest first."""
     output = Path(folder) / "output"
     if not output.is_dir():
         return []

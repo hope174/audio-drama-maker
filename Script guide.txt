@@ -1,6 +1,6 @@
 ﻿SCRIPT GUIDE
 
-A script is a plain text file called script.txt in the film's folder.
+A script is a plain text file called script.txt in the drama's folder.
 Each line does one thing. This guide explains every kind of line.
 For short right and wrong examples of each kind of line, see Syntax.txt.
 For a list of every word you can use, double-click List words.bat.
@@ -21,10 +21,10 @@ The title is used for the finished file's name.
 How many seconds of quiet go between spoken lines. The usual gap is half a second.
 
     Ending: 3
-How many seconds the film carries on after the last line, while the music fades out. The usual ending is 3 seconds.
+How many seconds the drama carries on after the last line, while the music fades out. The usual ending is 3 seconds.
 
     Format: ogg
-What kind of file to save. The usual format is ogg, and films are normally left that way. You can also use mp3, wav, or all, or list more than one, like Format: ogg, wav
+What kind of file to save. The usual format is ogg, and dramas are normally left that way. You can also use mp3, wav, or all, or list more than one, like Format: ogg, wav
 
     Even voices: on
 Keeps everyone in the room about as easy to hear, however near or far they stand, so lines don't need a volume. They still come from where they are. Loud and quiet styles still count, and people in other rooms still sound far away. It is off unless you write this.
@@ -183,7 +183,7 @@ put and move place people. Their voices then come from where they are, with no a
     [move: Mara to front door]
 A walk that passes through a door changes which room the person is in, but doesn't open the door.
 Moving to a person stops just beside them. Add with and a set of footsteps to change the steps
-for one walk, or use [feet: Mara, Foot_Wood_BareWalk] for the rest of the film.
+for one walk, or use [feet: Mara, Foot_Wood_BareWalk] for the rest of the drama.
 You can also add steps, pace, volume, delay and nowait.
 
 A closed door muffles whatever is in the other place, and opening it makes it clear:
@@ -195,11 +195,12 @@ at makes a sound come from a spot, a door or a person, and follow them if they w
     [sound: cough, at Mara]
 
 An emitter goes on with no gaps until you stop it, even after we leave the room. One with no spot
-fills its place. One written before any place fills the whole film, such as a quiet room tone.
+fills its place. One written before any place fills the whole drama, such as a quiet room tone.
 
 follow goes wherever someone goes:
     [follow: Mara]             we stand in the middle of whichever room Mara is in
     [follow: Mara, closely]    we hear through Mara's own ears
+    [listener: between Mara and Keeper]   right by the two of them, Mara a little to the left, Keeper to the right
     [listener: middle]         stay in the middle of this place, whoever leaves
 Use the first when people walk about. Their voices then move with them, Mara's too.
 Closely keeps Mara in the middle and moves the room around her. Someone who walks beside her stays
@@ -209,6 +210,14 @@ Someone who walks faces the way they are walking, turning at each corner and doo
 So when we follow them closely, what they walk toward is in front and what they leave is behind,
 with no face lines needed. They keep facing that way after they arrive, until a face or put line.
 A face line straight after the move still wins, as it always has.
+
+LEANING CLOSE
+
+When people hug, kiss, hold hands or whisper in someone's ear, let one lean to the other:
+    [lean: Keeper at Mara, angle -20, distance 0.3]
+Their voice slides there smoothly, with no footsteps, and stays until something moves them. Lean them back the same
+way, such as with angle -40, distance 0.75. Someone further away has to walk there first.
+
 
 WALKING TOGETHER
 
@@ -242,10 +251,10 @@ It works with a spot too, measured from the room.
 Ears tell left from right best. Someone in front of you on the right and someone behind you on the
 right sound much alike, so put the spots people walk between on different sides.
 
-To hear a description of where everyone is at any line, press F2 in Film Maker.
-To hear where everyone is at a moment of the finished film, such as in the middle of a walk, write
-where, the film and --at with the time, such as  where cocoa --at 1:20.  It uses what the last
-make of the whole film saved, so make it first.
+To hear a description of where everyone is at any line, press F2 in Audio Drama Maker.
+To hear where everyone is at a moment of the finished drama, such as in the middle of a walk, write
+where, the drama and --at with the time, such as  where cocoa --at 1:20.  It uses what the last
+make of the whole drama saved, so make it first.
 
 
 ROOMS WITH SHAPES
@@ -283,7 +292,7 @@ The mix check tells you if someone walked somewhere but still sounds as if they 
 
 3D SOUND FOR HEADPHONES
 
-Every film copies what a real head and ears do to sound, so behind, to the side and above are
+Every drama copies what a real head and ears do to sound, so behind, to the side and above are
 clear. It is made for headphones, and can sound odd on speakers. It adds no echo by itself.
 You don't need to turn it on. Older scripts may have a line about 3D sound, which you can take out.
     [sound: smoke alarm, overhead]
@@ -298,7 +307,7 @@ Sounds can also travel, and have a size:
     wide, all around   a big sound, such as thunder or rain. size 90 sets it in degrees.
 Give a journey a length, such as length 10. A steady sound that is shorter than that is repeated.
 
-The engine tries 3D sound out before using it. If a computer can't manage it, the film is made with
+The engine tries 3D sound out before using it. If a computer can't manage it, the drama is made with
 the old left and right sound instead, and you get a warning. The old sound is never used otherwise.
 
 
@@ -375,7 +384,7 @@ Checking the script finds two kinds of thing.
 Problems have to be fixed, because they can't happen: picking up something that is in another room,
 drinking from an empty mug, opening a door from across the house, or walking while asleep.
 
-Things worth checking are only odd, and the film can still be made: someone who talks while asleep,
+Things worth checking are only odd, and the drama can still be made: someone who talks while asleep,
 who falls asleep holding a mug, or who carries three things at once, or a door that moves with nobody
 near it. The last one is only noticed in places that have walls or objects.
 
@@ -385,14 +394,14 @@ written as a person doing something, so  [sound: cup-sip]  on its own is never c
 
 WHOSE EARS
 
-The shape of your head and ears is how you tell front from behind. Films copy a head that suits most
+The shape of your head and ears is how you tell front from behind. Dramas copy a head that suits most
 people, but another may suit you better:
-    average    the one films have always used
+    average    the one dramas have always used
     studio     a dummy head made for recording
     small, large    people with a small or a large head
     sharp      a person whose ears change sound the most between front, behind and above
-To choose one for every film made on this computer, run:  filmengine\run.bat ears studio
-To choose one for a single film, put this near the top of its script:
+To choose one for every drama made on this computer, run:  filmengine\run.bat ears studio
+To choose one for a single drama, put this near the top of its script:
     Ears: studio
 
 
@@ -426,20 +435,20 @@ where anyone is. This sounds more real.
 SCENES, CHAPTERS AND QUICK CHANGES
 
     Scene: The Kitchen
-Each scene is a chapter in the finished film, so a player that knows about chapters, such as VLC, can jump
-from scene to scene. Many players, the Windows one among them, play the film but don't show its chapters.
+Each scene is a chapter in the finished drama, so a player that knows about chapters, such as VLC, can jump
+from scene to scene. Many players, the Windows one among them, play the drama but don't show its chapters.
 
-To hear a change without making the whole film, make only the scene it is in. In Film Maker, put the cursor
+To hear a change without making the whole drama, make only the scene it is in. In Audio Drama Maker, put the cursor
 anywhere in the scene and press Shift F5. Or use a command, with the scene's name or number:
     filmengine\run.bat make my-film --scene kitchen
     filmengine\run.bat make my-film --lines 40 60
-It is saved in output, in a folder called parts, and the finished film is left alone. The mix check is only done
-for a whole film, so make that at the end.
+It is saved in output, in a folder called parts, and the finished drama is left alone. The mix check is only done
+for a whole drama, so make that at the end.
 
 
-HOW LOUD A FILM IS
+HOW LOUD A DRAMA IS
 
-You don't need to set this. Every film is made so its voices are as loud as in every other film. If
+You don't need to set this. Every drama is made so its voices are as loud as in every other drama. If
 something is much louder, such as a slam, only that moment is turned down, and the mix check tells you.
 Music drops while anyone speaks, most of all in the part of it where words are.
 
@@ -449,11 +458,11 @@ DOING THINGS AGAIN
     [repeat 3]             does the lines down to [end] three times
     [action: crack egg]    gives the lines down to [end] a name
     [do: crack egg, 6 times]
-An action told nowait runs by itself while the film carries on, so six eggs can be cracked
+An action told nowait runs by itself while the drama carries on, so six eggs can be cracked
 under a conversation.
     [set: far away = distance 3.5]     then write {far away} in brackets
 
-Things every film needs, such as your house, can go in one file, such as house.txt in the films
+Things every drama needs, such as your house, can go in one file, such as house.txt in the dramas
 folder. Start each script with [use: house].
 
 
@@ -467,8 +476,8 @@ instead, so that only real sound files are ever used, write:
     [avoid: built-in sounds]
 Without it, the check lists each built-in sound it would play under things worth checking.
 
-To check every film against the same rules, make a file called  Rules to check.txt  in the film notes folder, inside
-films. One beside a script is for that film alone. Whatever goes against it is listed under things worth checking:
+To check every drama against the same rules, make a file called  Rules to check.txt  in the film notes folder, inside
+dramas. One beside a script is for that drama alone. Whatever goes against it is listed under things worth checking:
     Never say: gosh, darn*
     Never play: door-slam*, *creak*
     Never use: echo, whisper
@@ -507,7 +516,7 @@ Stop also ends a sound that plays once. After stop all, one with less than 3 sec
 When one place gives way to another, crossfade lets the old background play on under the new one as it fades away:
     [ambience: rain, crossfade 4]
 
-To have music reach its own last notes some time after the last words of the film, say when:
+To have music reach its own last notes some time after the last words of the drama, say when:
     [music: calm-piano, end 12 after last words, fade in 3]
 The engine works out where in the piece to begin, and picks a quiet spot, so it can be a second or so out. Make the last
 pause long enough for the other sounds to go on under it.
@@ -532,8 +541,8 @@ Add overlap to a line to start it at the same time as the line before:
 
 SOUND FILES
 
-Sound files can be wav, mp3, ogg or flac. Put them in the film's sounds folder,
-or in the shared sounds folder for every film, or in a folder listed in sound-folders.txt.
+Sound files can be wav, mp3, ogg or flac. Put them in the drama's sounds folder,
+or in the shared sounds folder for every drama, or in a folder listed in sound-folders.txt.
 Use the file's name without the ending. A file called door-slam.wav is [sound: door-slam].
 If a file is inside another folder, you can name the folder too, like [music: ondrosik/Whispered].
 
@@ -549,8 +558,8 @@ THE MIX CHECK
 At the end of every timeline is a mix check. It compares everything with the voices and lists:
     one-off sounds much louder than the voices, or so quiet they may not be heard;
     ambience, background or music loud enough to cover the voices;
-    scenes where the voices are quieter or louder than in the rest of the film;
-    a sound so loud that the whole film had to be turned down for it;
+    scenes where the voices are quieter or louder than in the rest of the drama;
+    a sound so loud that the whole drama had to be turned down for it;
     someone suddenly heard from somewhere else, when they never walked there;
     a song cut off before its end;
     someone who stands still in a doorway for a few seconds and then walks on;
@@ -564,9 +573,9 @@ it mentions may still be right on purpose, such as a slammed door.
 
 USING YOUR OWN RECORDINGS
 
-Every time you make a film, the file lines.txt is written next to the script.
+Every time you make a drama, the file lines.txt is written next to the script.
 It lists every spoken line with an id, such as L012.
 To use a real recording instead of a made-up voice for a line, save the recording in a
-folder called voice inside the film's folder, named by the line's id, such as voice/L012.wav.
-Then make the film again. Effects, volume and position on that line are still added to the recording.
+folder called voice inside the drama's folder, named by the line's id, such as voice/L012.wav.
+Then make the drama again. Effects, volume and position on that line are still added to the recording.
 The ids follow the order of the lines, so adding a line earlier in the script changes the ids after it.

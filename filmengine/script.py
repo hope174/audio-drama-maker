@@ -1,4 +1,4 @@
-﻿"""Reads a film script (plain text) into a list of events.
+﻿"""Reads a drama script (plain text) into a list of events.
 
 The script format is described for writers in "Script guide.txt". In short:
 
@@ -670,7 +670,7 @@ def _apply_setting(script, key, value, number):
         if value.lower() not in ("on", "yes", "off", "no"):
             raise OptionError("3D sound is always on now, so this line isn't needed. You can take it out.")
         if value.lower() in ("off", "no"):  # older scripts may still have this line
-            script.notices.append("This script says 3D sound: off, but the old sound has been retired, so the film is made in "
+            script.notices.append("This script says 3D sound: off, but the old sound has been retired, so the drama is made in "
                                   "3D. You can take that line out.")
     elif key == "even voices":
         if value.lower() not in ("on", "yes", "off", "no"):
@@ -806,7 +806,7 @@ def _parse_bracket(inner, number):
 
 # ---------------------------------------------------------------- the stage
 
-CUE = re.compile(r"^(place|walls|object|area|pose|face|spot|door|emitter|item|feet|put|move|start|listener|follow|open|close|avoid|reverb|ears|group)\b\s*:?\s*(.*)$",
+CUE = re.compile(r"^(place|walls|object|area|pose|face|spot|door|emitter|item|feet|put|move|lean|start|listener|follow|open|close|avoid|reverb|ears|group)\b\s*:?\s*(.*)$",
                  re.IGNORECASE)
 CLAUSE = re.compile(r"^(to|at|from|near|sound|floor|opens|closes|with|use|lift|set down|give|sip|pour|like|holds)\s+(?:the\s+)?(.+)$", re.IGNORECASE)
 GROUP_MEMBER = re.compile(r"^(.+?)(?:\s+volume\s+(\d+(?:\.\d+)?)\s*%?)?$", re.IGNORECASE)
@@ -814,7 +814,7 @@ GROUP_MEMBER = re.compile(r"^(.+?)(?:\s+volume\s+(\d+(?:\.\d+)?)\s*%?)?$", re.IG
 CUE_WORDS = {
     "place": {"from", "near", "floor"}, "spot": set(), "door": {"to", "opens", "closes"},
     "emitter": {"sound", "at"}, "item": {"at", "with", "like", "holds", *ITEM_SOUNDS},
-    "feet": set(), "put": {"at", "to"}, "move": {"to", "at", "with"},
+    "feet": set(), "put": {"at", "to"}, "move": {"to", "at", "with"}, "lean": {"to", "at"},
     "walls": set(), "object": set(), "area": {"floor"}, "pose": set(), "face": {"to", "at"},
     "start": set(), "listener": set(), "follow": set(), "open": set(), "close": set(), "avoid": {"use"},
 }
@@ -868,7 +868,7 @@ CUE_EXAMPLES = {
     "door": "[door: front door, to porch, angle 35, distance 3]",
     "emitter": "[emitter: fridge, sound fridge-hum, angle -50, distance 1.4]", "feet": "[feet: Mara, Foot_Wood_BareWalk]",
     "item": "[item: mug, at table, lift cup-lift, set down cup-down, sip cup-sip, holds coffee]",
-    "put": "[put: Mara at sink]", "move": "[move: Mara to sink]", "start": "[start: fridge]",
+    "put": "[put: Mara at sink]", "move": "[move: Mara to sink]", "lean": "[lean: Mara at Keeper, angle -20, distance 0.3]", "start": "[start: fridge]",
     "listener": "[listener: at sink]", "follow": "[follow: Mara] or [follow: Mara, closely]", "open": "[open: front door]",
     "close": "[close: front door]", "avoid": "[avoid: door-slam, use door-close]",
     "reverb": "[reverb: hallway, amount 30, decay 0.7, brightness 50, size 5]", "ears": "[ears: studio]",
@@ -918,10 +918,10 @@ def _parse_cue(action, rest, number):
     if action == "walls":
         parts.insert(0, "walls")
     name, words, others, always, sizes = parts[0], {}, [], False, {}
-    if action in ("put", "move", "face", "listener", "start", "follow"):
+    if action in ("put", "move", "lean", "face", "listener", "start", "follow"):
         # "Mara to the sink" or "at sink"
         match = re.match(r"^(.*?)\s*\b(?:to|at)\s+(?:the\s+)?(.+)$", name, re.IGNORECASE)
-        if action in ("put", "move", "face") and match and match.group(1):
+        if action in ("put", "move", "lean", "face") and match and match.group(1):
             name, words["to"] = match.group(1), match.group(2)
         elif action == "listener" and match and not match.group(1):
             name = match.group(2)
@@ -981,7 +981,7 @@ def _parse_cue(action, rest, number):
             words[match.group(1).lower()] = match.group(2)
         elif part:
             others.append(part)
-    if "at" in words and action in ("put", "move", "face"):
+    if "at" in words and action in ("put", "move", "lean", "face"):
         words["to"] = words.pop("at")
     options = parse_options(",".join(others)) if others else Options()
     if options.at:
@@ -1004,6 +1004,8 @@ def _parse_cue(action, rest, number):
         raise OptionError(f"Say what they face, like  {example}  or  [face: {name}, angle 90]  or  [face: {name}, ahead]")
     if action == "move" and "to" in words and (options.angle is not None or options.distance is not None):
         raise OptionError("Give either a spot or an angle and distance, not both.")
+    if action == "lean" and ("to" not in words or options.angle is None or options.distance is None):
+        raise OptionError(f"Say who they lean to, and the angle and distance they end up at, like  {example}")
     if action == "move" and "talking" in words:
         options.nowait = True   # the talking goes on while they walk
     if always:

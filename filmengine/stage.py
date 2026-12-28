@@ -1,8 +1,8 @@
-"""The stage: where everything in a film is, so the script doesn't have to say it on every line.
+"""The stage: where everything in a drama is, so the script doesn't have to say it on every line.
 
 A World holds places (rooms), each with named spots and doors, the characters standing in
 them, emitters (things that keep making a sound) and the listener. Script cues change it as
-the film goes along. Afterwards it can say, for any stretch of time, at what angle and
+the drama goes along. Afterwards it can say, for any stretch of time, at what angle and
 distance a source is heard and whether a closed door is in the way.
 
 Positions are flat coordinates: x to the right, y straight ahead, in the same units as the
@@ -17,9 +17,11 @@ A place without any is just points. shapes.py has the geometry.
 import difflib
 import heapq
 import math
+import re
 from dataclasses import dataclass, field, replace
 
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 
 from . import acoustics, reverb, shapes
 from .errors import FilmError
@@ -31,6 +33,13 @@ STEP_PACE = 0.55       # seconds between footsteps
 CUT_SECONDS = 1.0      # one place fades into the next over this long, ending at the cut
 DOOR_SECONDS = 0.25
 CLOSE_LISTENER = 0.8   # when the listener is right with someone, nothing is nearer than this
+TOUCHING = 0.3         # but the voice of someone who touches them comes this close,
+BESIDE_THEM = 0.75     # little by little, from here on in
+PAIR_AWAY = 0.8        # how far back we are from two people who are heard together
+VOICE_WIDE = 25.0      # voices in the room we are in are never heard further to a side than this, in degrees
+OUTSIDE_WIDE = 50.0    # the same for people in other rooms
+LEAN_SECONDS = 1.2     # leaning over to someone, or pulling them close
+LEAN_MOST = 1.0        # any further than this and they have to walk
 ROOM_LISTENER = 0.7    # the same, when the listener stands in the middle of the room
 THROUGH_DOOR = 0.8     # seconds to get from the middle of a room to its door, when going along with someone
 BESIDE = 0.5           # walking to a person stops this far from them
@@ -99,6 +108,18 @@ class Walked:
     others: list = field(default_factory=list)   # people walking along with them: [(character, delay, their own steps or None)]
 
 
+class _Slots:
+    """One value for each stretch of the grid."""
+    def __init__(self, n):
+        self.n, self.parts = n, []
+
+    def __setitem__(self, part, value):
+        self.parts = [(b, min(e, part.start), v) for b, e, v in self.parts if b < part.start] + [(part.start, self.n, value)]
+
+    def within(self, first, last):
+        return [(b, e, v) for b, e, v in self.parts if v and b < last and e > first]
+
+
 def polar(angle, distance):
     a = math.radians(angle)
     return distance * math.sin(a), distance * math.cos(a)
@@ -158,6 +179,9 @@ class World(Company):
         self.defining = None    # the place that spots and doors are being added to
         self.poses = {}         # character -> [(time, "standing", "sitting" or "lying")]
         self.facing = {}        # character -> [(time, how, value)], see face()
+        self.rehearsing = False # only going through the script, where walks take no real time
+        self.pairs = {}         # when we start to listen between two people -> (one, the other, which way we face)
+        self.leans = {}         # character -> [(begin, end)], when they lean over to someone
         self.walks = []         # (character, when it starts, when it ends, where to), within one place
         self.notes = []         # [(time, words)], things worth telling the writer
         self.silenced = set()   # emitters the script has stopped by name
@@ -494,11 +518,36 @@ class World(Company):
             if not self.here:
                 raise StageError("Start with a place, such as  [place: Kitchen]")
             return self.enter(self.here, t)
+        if name.lower().startswith("between "):
+            return self._listen_between(name[len("between "):], t)
         source = self.find(name)
         if source.character:
             return self.follow(source.character, t, closely=True)
         self._listen(t, "fixed", source.position, CLOSE_LISTENER, source.place)
         self.here = self.defining = source.place
+
+    def _listen_between(self, names, t):
+        """Listen right by two people, turned to them, with the first one a little to the left and the other a little to the
+        right. We stay there, turned the same way, whatever they do next."""
+        pair = [self._someone(n) for n in re.split(r"\s+and\s+", names.strip(), flags=re.IGNORECASE)]
+        if len(set(pair)) != 2:
+            raise StageError("Name two people, such as  [listener: between Mara and Keeper]")
+        place = self.place_of(pair[0])
+        if self.place_of(pair[1]) != place:
+            raise StageError(f"{self.spoken(pair[0])} and {self.spoken(pair[1])} are in different places, so we can't listen between them.")
+        (x1, y1), (x2, y2) = (self.tracks[k][-1][1:] for k in pair)
+        gap = math.hypot(x2 - x1, y2 - y1)
+        # Across from the first to the second is our right. Nearer to people who are close, or they would both be in the middle.
+        right = ((x2 - x1) / gap, (y2 - y1) / gap) if gap > 0.01 else (1.0, 0.0)
+        ahead = -right[1], right[0]
+        away = PAIR_AWAY * float(np.interp(gap, [TOUCHING, BESIDE_THEM], [0.55, 1.0])) * max(1.0, gap / BESIDE_THEM)
+        middle, spot = ((x1 + x2) / 2, (y1 + y2) / 2), None
+        while spot is None or (self.built(place) and away > 0.2 and not shapes.inside_walls(spot, self._walls(place), -0.01)):
+            spot = middle[0] - ahead[0] * away, middle[1] - ahead[1] * away
+            away *= 0.9
+        self._listen(t, "fixed", spot, CLOSE_LISTENER, place)
+        self.pairs[t] = (*pair, math.degrees(math.atan2(*ahead)))
+        self.here = self.defining = place
 
     def _goal(self, character, to, angle, distance, t):
         """(x, y), place, a name for where someone is going, and how they will be there (their pose)."""
@@ -575,6 +624,32 @@ class World(Company):
         if key in self.facing:
             self._set_facing(key, "front", None, t)
         return key
+
+    def lean(self, character, to, angle, distance, seconds, t):
+        """Slide someone close to someone else, or away again, with no footsteps. They stay sitting or lying down as they
+        are, and keep facing the same way."""
+        key = self._someone(character)
+        start = self.tracks[key][-1][1:] if self.rehearsing else self.position_of(key, t)
+        source, name = self.find(to), self.spoken(key)
+        if source.character is None:
+            raise StageError(f"People lean to a person, not to {to}.")
+        if source.character == key:
+            raise StageError(f"{name} can't lean to themselves.")
+        other, place = source.character, self.place_of(source.character)
+        facing = float(self._heading(other, np.arange(0, int((t + 2 * TURN_SECONDS) * RATE) + 2) / RATE)[-1])
+        changes = self.facing.get(other)
+        if changes and changes[-1][1] == "at" and changes[-1][2].character == key:
+            self._set_facing(other, "angle", facing, t)   # or they would keep turning, and end up nose to nose
+        x, y = self.tracks[other][-1][1:]
+        dx, dy = polar(angle + facing, distance)
+        position = x + dx, y + dy
+        if place != self.place_of(key, None if self.rehearsing else t) or math.dist(start, position) > LEAN_MOST:
+            raise StageError(f"{name} is too far away to lean to {to}. Walk there first, with  [move: {name} to {to}]")
+        if self.built(place) and not shapes.inside_walls(position, self._walls(place), -0.01):
+            raise StageError(f"That is outside the walls of {self.places[place].name}.")
+        end = t + (seconds or LEAN_SECONDS)
+        self.tracks[key] = [k for k in self.tracks[key] if k[0] < t] + [(t, *start), (end, *position)]
+        self.leans.setdefault(key, []).append((t, end))
 
     def _someone(self, character):
         key = " ".join(character.lower().split())
@@ -775,10 +850,12 @@ class World(Company):
     # ---------- what is heard
 
     def finish(self, seconds):
-        """Work out the listener for the whole film. Call it once every cue has been applied."""
+        """Work out the listener for the whole drama. Call it once every cue has been applied."""
         n = int(seconds * RATE) + 2
         grid = np.arange(n) / RATE
         x, y, floor = np.zeros(n), np.zeros(n), np.zeros(n)
+        through = np.full(n, None, dtype=object)   # whose ears we hear through
+        both = _Slots(n)                           # which two people we listen between
         place = np.full(n, -1)
         turned, ears = np.zeros(n), np.full(n, shapes.EARS["standing"])
         self._ids = {name: i for i, name in enumerate(self.places)}
@@ -793,6 +870,9 @@ class World(Company):
             if mode == "fixed":
                 x[part], y[part] = value
                 place[part] = self._ids[where]
+                if t in self.pairs:
+                    one, other, turned[part] = self.pairs[t]
+                    ears[part] = self._pose_heights(one, grid[part], shapes.EARS)
             elif mode == "with":
                 x[part], y[part] = self._alongside(value, t, grid[part])
                 place[part] = self._place_ids(value, grid[part])
@@ -803,10 +883,12 @@ class World(Company):
                 turned[part] = self._heading(value, grid)[part]
                 ears[part] = self._pose_heights(value, grid[part], shapes.EARS)
             floor[part] = close
+            both[part] = self.pairs[t][:2] if mode == "fixed" and t in self.pairs else None
+            through[part] = value if mode == "follow" else None
         blend = int(CUT_SECONDS * RATE / 2)
         self._grid = grid
         self._x, self._y = _ease(x, cuts, blend), _ease(y, cuts, blend)
-        self._floor, self._place = floor, place
+        self._floor, self._place, self._through, self._both = floor, place, through, both
         self._turned = _turn_shortest(turned, cuts, blend, before=True)
         self._ears = _ease(ears, cuts, blend)
         self._hearer = [(t, value if mode == "follow" else None) for t, mode, value, _, _ in self.listening]
@@ -888,8 +970,11 @@ class World(Company):
     def _path_heading(self, character, times, since, before):
         """The way someone faces while walking from since: along each stretch of the way, turning at the corners."""
         keys = [k for k in self.tracks[character] if k[0] >= since - 1e-6]
+        leans = self.leans.get(character, ())
         at, vx, vy = [], [], []
         for (a, x1, y1), (b, x2, y2) in zip(keys, keys[1:]):
+            if any(begin - 1e-6 <= a < end for begin, end in leans):
+                continue   # leaning over doesn't turn them
             far = math.hypot(x2 - x1, y2 - y1)
             if far < 1e-6 or b <= a:
                 continue
@@ -920,7 +1005,7 @@ class World(Company):
                 * _ease(told, list(np.nonzero(np.diff(told))[0] + 1), int(TURN_SECONDS * RATE)))
 
     def _stretch(self, start, seconds):
-        """(times, their places in the grid) for a stretch of the film."""
+        """(times, their places in the grid) for a stretch of the drama."""
         first = max(0, int(start * RATE))
         last = max(first + 2, int(math.ceil((start + seconds) * RATE)) + 1)
         return np.arange(first, last) / RATE, np.minimum(np.arange(first, last), len(self._grid) - 1)
@@ -945,11 +1030,12 @@ class World(Company):
         changes = self.whereabouts[character]
         return np.array([self._ids[p] for p in _steps_at(changes, times, changes[0][1])], dtype=int)
 
-    def heard(self, source, start, seconds):
+    def heard(self, source, start, seconds, near=False):
         """(angle, distance, wall, level) arrays, RATE a second, for a source over a stretch of time.
 
         wall is 0 for clear and 1 for through a closed door. level is 0 when the source
-        is somewhere that can't be heard at all from where the listener is."""
+        is somewhere that can't be heard at all from where the listener is. near is for voices: someone who
+        touches the person we hear through is heard closer than anything else gets."""
         times, index = self._stretch(start, seconds)
         if source.character:
             sx, sy = self._track(source.character, times)
@@ -971,7 +1057,25 @@ class World(Company):
             angle = angle - 360 * np.round(angle[0] / 360)
         angle = angle * np.clip(away / 0.3, 0, 1)
         distance = np.maximum(away, np.maximum(self._floor[index], 0.1))
+        if near and source.character:
+            whose = self._through[index]
+            touching = (whose != None) & (whose != source.character) & (away < BESIDE_THEM)  # noqa: E711, one by one
+            distance = np.where(touching, np.interp(away, [TOUCHING, BESIDE_THEM], [TOUCHING, CLOSE_LISTENER]), distance)
+            for begin, end, pair in self._both.within(index[0], index[-1] + 1):
+                if source.character in pair:
+                    part = (index >= begin) & (index < end)
+                    other = pair[1 - pair.index(source.character)]
+                    ox, oy = self._track(other, times[part])
+                    gap = np.hypot(sx[part] - ox, sy[part] - oy)
+                    distance[part] = np.minimum(distance[part], np.interp(gap, [TOUCHING, BESIDE_THEM, 2 * BESIDE_THEM], [0.4, CLOSE_LISTENER, 9.0]))
         return angle, distance, wall, level
+
+    def widest(self, source, start, seconds):
+        """How far to a side a voice may be heard, in degrees, for a stretch of time."""
+        times, index = self._stretch(start, seconds)
+        # A little longer at both ends, so that it changes little by little as they come through a door.
+        wide = np.where(self._place_ids(source.character, times) == self._place[index], VOICE_WIDE, OUTSIDE_WIDE)
+        return uniform_filter1d(wide, RATE // 2, mode="nearest")
 
     def height(self, source, start, seconds, on_floor=False):
         """How far up or down a source is heard, in degrees, for a stretch of time. None means level.
@@ -1118,7 +1222,7 @@ class World(Company):
             out.append(f"The listener is in {self.places[self.here].name}.")
 
         def where(source):
-            angle, distance, wall, level = (v[0] for v in self.heard(source, t, 0.02))
+            angle, distance, wall, level = (v[0] for v in self.heard(source, t, 0.02, near=True))
             if level < 0.5:
                 return "too far away to be heard"
             text = f"{in_words(angle, distance)} (angle {angle:.0f}, distance {distance:.1f})"

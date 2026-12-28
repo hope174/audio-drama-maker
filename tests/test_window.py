@@ -156,7 +156,7 @@ class Dialogs(unittest.TestCase):
         self.assertEqual(asked[0].at_line, 11)
         self.assertIn("The scene is ready", asked[1])
         self.assertIsNone(asked[2])
-        self.assertIn("The film is ready", asked[3])
+        self.assertIn("The drama is ready", asked[3])
 
     def test_shortcuts_are_not_used_twice(self):
         bar, seen = self.frame.GetMenuBar(), {}

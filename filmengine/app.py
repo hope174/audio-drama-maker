@@ -1,4 +1,4 @@
-"""Film Maker: a small window for writing and making films.
+"""Audio Drama Maker: a small window for writing and making dramas.
 
     python -m filmengine.app
 
@@ -22,7 +22,7 @@ from .errors import FilmError, ScriptErrors
 from .paths import CACHE_DIR, ROOT
 from .script import CAST_LINE, Line
 
-APP_NAME = "Film Maker"
+APP_NAME = "Audio Drama Maker"
 
 
 def report_crash(details_text=None):
@@ -273,7 +273,7 @@ class SoundDialog(FormDialog):
         with wx.BusyCursor():
             index = SoundFinder(film_dir).index() if film_dir else {}
         for stem, path in sorted(index.items()):
-            where = "this film's sounds" if film_dir and film_dir in path.parents else "sound library"
+            where = "this drama's sounds" if film_dir and film_dir in path.parents else "sound library"
             self.sounds.append((f"{path.stem}, a sound file from the {where}", path.stem, path))
         for name, (_, description) in builtin_sounds.BUILTIN.items():
             if name not in index:
@@ -554,7 +554,7 @@ class TurnDialog(CueDialog):
 
 
 class MoveDialog(CueDialog):
-    HOW = [("Walk there, with footsteps", "move"), ("Walk there while the film carries on", "move on"),
+    HOW = [("Walk there, with footsteps", "move"), ("Walk there while the drama carries on", "move on"),
            ("Be there already, with no footsteps", "put")]
 
     def __init__(self, parent, names):
@@ -619,7 +619,7 @@ class DoDialog(CueDialog):
         self.fill = self.field("&Words to fill in, if it needs any, such as  what = plate, where = table:",
                                wx.TextCtrl(self))
         self.times = self.field("How many &times:", wx.SpinCtrl(self, min=1, max=200, initial=1))
-        self.nowait = wx.CheckBox(self, label="Let the film &carry on while it happens")
+        self.nowait = wx.CheckBox(self, label="Let the drama &carry on while it happens")
         self.sizer.Add(self.nowait, 0, wx.ALL, 8)
         self.finish()
         self.choice.SetFocus()
@@ -650,12 +650,12 @@ class FilmMaker(wx.Frame):
 
         panel = wx.Panel(self)
         left = wx.BoxSizer(wx.VERTICAL)
-        left.Add(wx.StaticText(panel, label="Film &list:"), 0, wx.BOTTOM, 4)
+        left.Add(wx.StaticText(panel, label="Drama &list:"), 0, wx.BOTTOM, 4)
         self.film_list = wx.ListBox(panel, size=(260, -1))
         left.Add(self.film_list, 1, wx.EXPAND)
         self.buttons = {}
-        for key, label, handler in [("new", "&New film", self.on_new), ("make", "Ma&ke film", self.on_make),
-                                    ("check", "&Check script", self.on_check), ("play", "&Play film", self.on_play)]:
+        for key, label, handler in [("new", "&New drama", self.on_new), ("make", "Ma&ke drama", self.on_make),
+                                    ("check", "&Check script", self.on_check), ("play", "&Play drama", self.on_play)]:
             button = wx.Button(panel, label=label)
             button.Bind(wx.EVT_BUTTON, handler)
             left.Add(button, 0, wx.EXPAND | wx.TOP, 6)
@@ -704,12 +704,12 @@ class FilmMaker(wx.Frame):
             bar.Append(m, title)
 
         menu("&File", [
-            ("&New film...\tCtrl+N", "Start a new film", self.on_new),
+            ("&New drama...\tCtrl+N", "Start a new drama", self.on_new),
             ("&Save script\tCtrl+S", "Save the script", self.on_save),
-            ("&Refresh film list\tCtrl+R", "Look for new film folders", lambda e: self.refresh_films()),
-            ("&Open film folder", "Open the film's folder in File Explorer", self.on_open_folder),
+            ("&Refresh drama list\tCtrl+R", "Look for new drama folders", lambda e: self.refresh_films()),
+            ("&Open drama folder", "Open the drama's folder in File Explorer", self.on_open_folder),
             None,
-            ("E&xit\tAlt+F4", "Close Film Maker", lambda e: self.Close()),
+            ("E&xit\tAlt+F4", "Close Audio Drama Maker", lambda e: self.Close()),
         ])
         menu("&Edit", [
             ("&Find...\tCtrl+F", "Find words in the script", self.on_find),
@@ -717,11 +717,11 @@ class FilmMaker(wx.Frame):
             ("&Go to line...\tCtrl+G", "Move to a line number", self.on_goto),
         ])
         menu("Fil&m", [
-            ("&Make film\tF5", "Make the audio file for this film", self.on_make, True),
+            ("&Make drama\tF5", "Make the audio file for this drama", self.on_make, True),
             ("Make just this &scene\tShift+F5", "Make only the scene you are in, to hear a change quickly",
              self.on_make_scene, True),
-            ("&Check script\tF7", "Look for mistakes without making the film", self.on_check, True),
-            ("&Play film\tF9", "Listen to the finished film", self.on_play),
+            ("&Check script\tF7", "Look for mistakes without making the drama", self.on_check, True),
+            ("&Play drama\tF9", "Listen to the finished drama", self.on_play),
             None,
             ("Open &timeline", "What happens at each minute and second", self.on_open_timeline),
             ("Open &lines list", "Every spoken line with its id, for recordings", self.on_open_lines),
@@ -771,8 +771,8 @@ class FilmMaker(wx.Frame):
         menu("&Help", [
             ("&Syntax examples\tF1", "How each kind of line should look", lambda e: self.open_doc("Syntax.txt")),
             ("Script &guide", "Everything a script can do", lambda e: self.open_doc("Script guide.txt")),
-            ("&Read me first", "How to use the film engine", lambda e: self.open_doc("Read me first.txt")),
-            ("&Keyboard shortcuts", "Every shortcut in Film Maker", self.on_shortcuts),
+            ("&Read me first", "How to use Audio Drama Maker", lambda e: self.open_doc("Read me first.txt")),
+            ("&Keyboard shortcuts", "Every shortcut in Audio Drama Maker", self.on_shortcuts),
         ])
         self.SetMenuBar(bar)
 
@@ -793,12 +793,12 @@ class FilmMaker(wx.Frame):
         wx.MessageBox(text, title, wx.OK | wx.ICON_INFORMATION, self)
 
     def update_title(self):
-        name = self.script_path.parent.name if self.script_path else "no film open"
+        name = self.script_path.parent.name if self.script_path else "no drama open"
         self.SetTitle(f"{name}{' (not saved)' if self.dirty else ''} - {APP_NAME}")
 
     def need_film(self):
         if self.script_path is None:
-            self.tell("Pick a film from the film list first, or make a new one with Control N.")
+            self.tell("Pick a drama from the drama list first, or make a new one with Control N.")
             return False
         return True
 
@@ -848,7 +848,7 @@ class FilmMaker(wx.Frame):
         names = films.list_films()
         self.film_list.Set(names)
         if not names:
-            self.say("There are no films yet. Press Control N to start one.")
+            self.say("There are no dramas yet. Press Control N to start one.")
             self.buttons["new"].SetFocus()
             self.update_title()
             return
@@ -909,7 +909,7 @@ class FilmMaker(wx.Frame):
 
     def on_close(self, event):
         if self.busy and event.CanVeto():
-            if wx.MessageBox("A film is still being made. Close anyway?", APP_NAME,
+            if wx.MessageBox("A drama is still being made. Close anyway?", APP_NAME,
                              wx.YES_NO | wx.ICON_QUESTION, self) != wx.YES:
                 event.Veto()
                 return
@@ -921,19 +921,19 @@ class FilmMaker(wx.Frame):
     def on_new(self, event):
         if not self.keep_changes():
             return
-        with wx.TextEntryDialog(self, "Type a name for the new film, such as the haunted house:", "New film") as d:
+        with wx.TextEntryDialog(self, "Type a name for the new drama, such as the haunted house:", "New drama") as d:
             if d.ShowModal() != wx.ID_OK:
                 return
             name = d.GetValue()
         try:
             script = films.create_film(name)
         except FilmError as e:
-            self.tell(str(e), "New film")
+            self.tell(str(e), "New drama")
             return
         self.script_path = None
         self.refresh_films(select=script.parent.name)
         self.editor.SetFocus()
-        self.say(f"Made the new film {script.parent.name}. The starter script is in the script box.")
+        self.say(f"Made the new drama {script.parent.name}. The starter script is in the script box.")
 
     def on_save(self, event):
         if self.need_film() and self.save():
@@ -973,7 +973,7 @@ class FilmMaker(wx.Frame):
                                lambda result, error: self.made(result, error, part))
 
     def made(self, result, error, part=None):
-        what = "scene" if part else "film"
+        what = "scene" if part else "drama"
         if error:
             self.say(f"The {what} was not made. See the problems.")
             self.show_problems(error, f"The {what} was not made")
@@ -1006,7 +1006,7 @@ class FilmMaker(wx.Frame):
             message += "\n\nWorth checking, in case it isn't what you meant:\n" + "\n".join(
                 f"Line {line}: {words}" for line, words in script.worth_checking)
         if script.foreseen:
-            message += "\n\nLikely in the finished film, at about these times:\n" + "\n".join(
+            message += "\n\nLikely in the finished drama, at about these times:\n" + "\n".join(
                 f"{int(at // 60)}:{int(at % 60):02d}  {words}" for at, words in script.foreseen)
         self.say(message)
         self.tell(message, "Check script")
@@ -1016,7 +1016,7 @@ class FilmMaker(wx.Frame):
             return
         finished = films.finished_files(self.script_path.parent)
         if not finished:
-            self.tell("This film hasn't been made yet. Press F5 to make it.")
+            self.tell("This drama hasn't been made yet. Press F5 to make it.")
             return
         os.startfile(finished[0])
 
@@ -1025,7 +1025,7 @@ class FilmMaker(wx.Frame):
         if existing:
             os.startfile(max(existing, key=lambda p: p.stat().st_mtime))
         else:
-            self.tell(f"There is no {what} yet. It is made with the film. Press F5 to make the film.")
+            self.tell(f"There is no {what} yet. It is made with the drama. Press F5 to make the drama.")
 
     def on_open_timeline(self, event):
         if self.need_film():
@@ -1297,7 +1297,7 @@ class FilmMaker(wx.Frame):
         def done(problem, error):
             problem = str(error) if error else problem
             self.tell("3D sound works on this computer." if not problem else
-                      f"Warning: OpenAL does not work on this computer, so films will use the old left and right sound instead of 3D.\n\n{problem}",
+                      f"Warning: OpenAL does not work on this computer, so dramas will use the old left and right sound instead of 3D.\n\n{problem}",
                       "Check 3D sound")
 
         self.run_in_background(openal3d.works_here, done)
@@ -1337,15 +1337,15 @@ class FilmMaker(wx.Frame):
 
     def on_shortcuts(self, event):
         self.report("Keyboard shortcuts", "\n".join([
-            "Alt L: go to the film list.",
+            "Alt L: go to the drama list.",
             "Alt S: go to the script.",
             "Alt G: go to the messages.",
-            "Control N: new film.",
+            "Control N: new drama.",
             "Control S: save the script.",
-            "F5: make the film.",
+            "F5: make the drama.",
             "Shift F5: make just the scene you are in.",
             "F7: check the script for mistakes.",
-            "F9: play the finished film.",
+            "F9: play the finished drama.",
             "Control K: add a character to the cast.",
             "Control Shift K: change a character's voice, speed, pitch or volume.",
             "Control L: add a spoken line.",

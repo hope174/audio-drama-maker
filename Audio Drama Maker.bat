@@ -1,5 +1,5 @@
 @echo off
-rem Opens Film Maker, the window for writing and making films.
+rem Opens Audio Drama Maker, the window for writing and making dramas.
 cd /d "%~dp0"
 call filmengine\findpython.bat
 if not defined PY (
@@ -9,7 +9,7 @@ if not defined PY (
 )
 %PY% -c "import wx, edge_tts, miniaudio, numpy, scipy, soundfile" >nul 2>&1
 if errorlevel 1 (
-    echo Film Maker is not set up yet. Double-click Setup.bat first.
+    echo Audio Drama Maker is not set up yet. Double-click Setup.bat first.
     pause
     exit /b 1
 )

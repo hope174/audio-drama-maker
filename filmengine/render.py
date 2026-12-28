@@ -9,6 +9,7 @@ import re
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from functools import partial
 from pathlib import Path
 
@@ -33,6 +34,7 @@ WORDS = (300, 4000)  # Hz
 RECORDING_FOLDERS = ("voice", "recordings")
 NOT_IN_THE_ROOM = {"dry", "thought", "dream"}   # effects for what isn't really said in the place, so it gets no reverb
 ASLEEP_TOO = {"thought", "dream"}               # what can be heard from someone who is asleep
+CLOSE_ENOUGH = 0.55  # how near two people are when they touch
 WALK_STEPS = 6       # footsteps in a walk when the script doesn't say
 WALK_PACE = 0.55     # seconds between footsteps
 MAX_TALKING_PACE = 0.75   # the slowest pace for a walk that lasts as long as the talking; after that it takes more steps
@@ -44,7 +46,7 @@ PART_TAIL = 1.0      # when only a part of a film is made, sounds may ring on th
 
 @dataclass
 class Part:
-    """Which piece of a film to make: a scene by its name or number, the scene a line is in, or some lines."""
+    """Which piece of a drama to make: a scene by its name or number, the scene a line is in, or some lines."""
     scene: str | None = None
     at_line: int | None = None
     lines: tuple | None = None   # (first, last)
@@ -93,7 +95,7 @@ def extra_sound_folders():
 
 
 class SoundFinder:
-    """Finds sound files by name: first in the film's own folder, then the shared
+    """Finds sound files by name: first in the drama's own folder, then the shared
     sounds folder, then any folders listed in sound-folders.txt."""
 
     def __init__(self, film_dir):
@@ -170,7 +172,7 @@ class SoundFinder:
     def _missing_message(self, name):
         known = sorted(set(self.index()) | set(builtin_sounds.BUILTIN))
         close = difflib.get_close_matches(Path(name).stem.lower(), known, n=3, cutoff=0.5)
-        message = (f'I can\'t find a sound called "{name}". Put the sound file in the film\'s sounds folder '
+        message = (f'I can\'t find a sound called "{name}". Put the sound file in the drama\'s sounds folder '
                    f"or in the shared sounds folder.")
         if close:
             message += " Did you mean " + " or ".join(close) + "?"
@@ -199,8 +201,8 @@ def recording_for(film_dir, line_id):
 def write_lines_file(script, ids):
     rows = [f"{ids[id(e)]}  {script.cast[e.speaker].name}: {e.text}" for e in script.events if isinstance(e, Line)]
     (script.path.parent / "lines.txt").write_text(
-        "Every line in the film. To replace one with a recording, save it in the voice folder named by its id, "
-        "for example voice/L012.wav, then make the film again.\n"
+        "Every line in the drama. To replace one with a recording, save it in the voice folder named by its id, "
+        "for example voice/L012.wav, then make the drama again.\n"
         "The ids follow the order of the lines, so adding a line earlier in the script changes the ids after it.\n\n"
         + "\n".join(rows) + "\n", encoding="utf-8")
 
@@ -283,7 +285,7 @@ def rehearse(script, last_line=None):
     """Go through the script's stage directions without making any sound, pretending each event
     takes a second. Returns (the World, problems). last_line stops after that line of the script."""
     world, problems, t = World(), [], 0.0
-    world.playing = {}
+    world.playing, world.rehearsing = {}, True
     world.noticed = []      # [(line number, words)], what the stage noted, for the check to pass on
     told = set()
     for event, source in zip(script.events, script.sources):
@@ -322,7 +324,7 @@ def _note_stop(event, world):
 
 
 def _apply_cue(cue, world, t, playing=()):
-    """Carry out a stage direction. Returns (what happened, details) for the film to act on:
+    """Carry out a stage direction. Returns (what happened, details) for the drama to act on:
     ("start", emitter names), ("walk", Walked), ("door", Door) or ("", None)."""
     words, opts, name = cue.words, cue.options, cue.name
     if cue.action == "place":
@@ -357,6 +359,8 @@ def _apply_cue(cue, world, t, playing=()):
         world.feet[name.lower()] = words["set"]
     elif cue.action == "put":
         world.put(name, words.get("to"), opts.angle, opts.distance, t)
+    elif cue.action == "lean":
+        world.lean(name, words["to"], opts.angle, opts.distance, opts.length, t)
     elif cue.action == "move":
         return "walk", world.move(name, words.get("to"), opts, words.get("with"), t, words.get("company"))
     elif cue.action == "listener":
@@ -404,13 +408,13 @@ def placed_in_3d(work, warn):
 
 
 def render(script, output_base, formats, say=print, part=None):
-    """Make the film, or a Part of it. output_base is the file path without an ending. Returns (paths, seconds)."""
+    """Make the drama, or a Part of it. output_base is the file path without an ending. Returns (paths, seconds)."""
     for notice in script.notices:
         say(notice)
     warnings = []
 
     def warn(problem):
-        warnings.append("Warning: OpenAL did not work, so this film was made with the old left and right sound instead "
+        warnings.append("Warning: OpenAL did not work, so this drama was made with the old left and right sound instead "
                         f"of 3D. {problem}")
         say(warnings[0])
 
@@ -429,7 +433,7 @@ SPOKEN_LEVEL = -14.0                                         # dB, as mixcheck.l
 
 
 def foresee(script):
-    """Lay out the film without speaking a word or saving anything, to find problems before it is made. Lines not
+    """Lay out the drama without speaking a word or saving anything, to find problems before it is made. Lines not
     spoken yet get a stand-in of about the right length. Returns [(about when, words)]. Raises ScriptErrors, as check does."""
     return placed_in_3d(lambda placer: _render(script, None, (), lambda message: None, placer, "", plan=True), lambda why: None)
 
@@ -456,7 +460,7 @@ def _which_part(part, script, marks, scenes, total):
             raise FilmError(f"Nothing happens between lines {first} and {last} of the script.")
         return min(starts), next((t for number, t in marks if number > last), total), f"lines {first} to {last}"
     if not scenes:
-        raise FilmError("This film has no scenes yet. Put a line such as  Scene: The Kitchen  where each one starts.")
+        raise FilmError("This drama has no scenes yet. Put a line such as  Scene: The Kitchen  where each one starts.")
     if part.at_line is not None:
         before = [i for i, s in enumerate(scenes) if s[2] <= part.at_line]
         if not before:
@@ -476,7 +480,7 @@ def _which_part(part, script, marks, scenes, total):
 
 
 def _gains(path, gain=None):
-    """How much the whole film was last turned up, so a part of it is as loud as it will be there. Or save that."""
+    """How much the whole drama was last turned up, so a part of it is as loud as it will be there. Or save that."""
     try:
         known = json.loads(GAINS_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -509,7 +513,7 @@ def _to_speak(script, cast_voices, ids):
 
 
 def speak_early(script):
-    """Fetch the lines of a film from the voice service before it is made. Other kinds of voices wait for the make."""
+    """Fetch the lines of a drama from the voice service before it is made. Other kinds of voices wait for the make."""
     cast_voices = {key: voices.resolve(member.voice) for key, member in script.cast.items()}
     tts.speak_early(list(_to_speak(script, cast_voices, line_ids(script))[0].values()))
 
@@ -728,7 +732,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
                     longer = dataclasses.replace(event, options=dataclasses.replace(event.options, steps=steps, pace=pace))
                     result, details = _apply_cue(longer, world, begin, running)
                 short = max(0.0, needed - (details.steps - 1) * details.pace)
-            if event.action in ("place", "put", "listener", "follow", "pose", "face"):
+            if event.action in ("place", "put", "lean", "listener", "follow", "pose", "face"):
                 log.append(f"{_fmt_time(begin)}  [{_cue_words(event)}]")
                 heard_at.clear()
                 if event.action == "put" and " ".join((event.words.get("to") or "").lower().split()) in world.doors:
@@ -818,7 +822,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
     total = max([total] + [p.start + audio.seconds(p.audio) for p in placed]
                 + [item.end for item in finished if item.options.end_after is not None])
     if side_ends > t + script.ending:
-        notes.append((t, "An action that was told not to wait is still going when the film ends."))
+        notes.append((t, "An action that was told not to wait is still going when the drama ends."))
 
     # 3. Mix. Times in the mix are counted from begin, which is 0 for a whole film.
     begin, end = 0.0, total
@@ -864,6 +868,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
                 size = world.width_heard(emitter.target, start)  # a big thing sounds big when you are close to it
             clip = placer.place(clip, *world.heard(item.source, start, audio.seconds(clip)),
                                 up=_up(opts, item.source, world, start, clip), size=size)
+            clip = effects.narrower(clip)
         elif item.fills:
             clip = _fill_place(clip, item.fills, world, start, placer)
         elif opts.movement is not None and not part:  # moves across the whole time it plays
@@ -904,7 +909,7 @@ def _render(script, output_base, formats, say, placer, kind, part=None, plan=Fal
         notes += world.notes
     if laid is None:
         laid = placer.together(work)
-    notes += _timing_notes(placed, finished, moves, said, twice) + timing.unheard_notes(puts, moves, said)
+    notes += _timing_notes(placed, finished, moves, said, twice) + _apart_notes(placed, world, twice) + timing.unheard_notes(puts, moves, said)
     n = int(np.ceil((end - begin) * SAMPLE_RATE)) + 1
     mix = np.zeros((n, 2), dtype=np.float32)
     for p in placed:
@@ -1016,6 +1021,24 @@ def _end_after_words(item, last_words, others_stop, notes, log):
                       "Make the last pause longer if they should go on under it."))
 
 
+def _apart_notes(placed, world, rules):
+    """Hugs, kisses and so on, from the private rules, that are heard while nobody is close to whoever they are heard at."""
+    notes = []
+    for p in placed:
+        who = p.source.character if p.kind == "sound" and p.source else None
+        if not who or not any(fnmatchcase(house_rules.stem(p.label), pattern) for pattern in rules.close):
+            continue
+        gaps = []
+        for at in (p.start, p.start + stage.LEAN_SECONDS + 0.1):
+            here = world.position_of(who, at)
+            gaps += [math.dist(here, world.position_of(other, at)) for other in world.tracks
+                     if other != who and world.place_of(other, at) == world.place_of(who, at)]
+        if gaps and min(gaps) > CLOSE_ENOUGH:
+            notes.append((p.start, f"{p.label} is heard at {world.spoken(who)}, but nobody is close enough to touch them. "
+                                   "Bring them together with a lean line."))
+    return notes
+
+
 def _timing_notes(placed, finished, moves, said, twice):
     sounds = [timing.Heard(p.start, p.start + audio.seconds(p.audio), p.label, p.scene) for p in placed if p.kind == "sound"]
     loops = [timing.Heard(item.start, item.end, item.name, None) for item in finished if _gapped(item.options)]
@@ -1037,6 +1060,8 @@ def _stage_notes(world, total, placed, moves, said, scenes):
 # turn it up. The first that fits is used. They match lines that were set by hand and sounded right.
 EVEN_RANGES = [(2.0, (4.0, 9.0)), (1.2, (0.0, 4.5)), (0.8, (-3.5, 2.5)), (0.0, (-6.0, 2.5))]
 MOST_EVENED = 15.0
+FAR_KEPT = 0.5            # how much of the quietness of being across the room is left alone, so far still sounds far
+MOST_KEPT = 2.0           # in dB
 
 
 def _same_room(world, p):
@@ -1055,6 +1080,10 @@ def _evened(world, lines):
         if p.source and p.source.character and _same_room(world, p):
             least, most = (4.0, 9.0) if "drive" in p.options.effects else next(r for up, r in EVEN_RANGES if p.options.gain >= up)
             wanted = float(np.clip(level - middle, least, most)) - (level - middle)
+            if wanted > 0:
+                away = float(world.heard(p.source, p.start, audio.seconds(p.audio))[1].mean())
+                kept = min(MOST_KEPT, FAR_KEPT * 20 * math.log10(max(away, 0.9) / 0.9))
+                wanted = max(0.0, wanted - kept)
             out.append((p, 10 ** (float(np.clip(wanted, -MOST_EVENED, MOST_EVENED)) / 20)))
     return out
 
@@ -1064,7 +1093,7 @@ def _foreseen(placed, world, total, placer, wear_at, notes, moves, said, finishe
     if world.here:
         world.finish(total + 1)
         notes = notes + _stage_notes(world, total, placed, moves, said, scenes)
-    notes = notes + _timing_notes(placed, finished, moves, said, twice)
+    notes = notes + _timing_notes(placed, finished, moves, said, twice) + _apart_notes(placed, world, twice)
     levels, lines = {"speech": [], "sound": []}, []
     meant = set()   # lines the script wants shouted
     for p in placed:
@@ -1095,11 +1124,11 @@ POSITION_STEP = 0.5   # seconds between the positions saved for  where <film> --
 
 
 def _save_positions(world, total, said, path):
-    """Where everyone is heard from, every half second, so  where <film> --at 1:20  can say it without making the film."""
+    """Where everyone is heard from, every half second, so  where <drama> --at 1:20  can say it without making the drama."""
     times = np.arange(0.0, total + POSITION_STEP, POSITION_STEP)
     people = {}
     for key in world.tracks:
-        angle, distance, wall, level = world.heard(stage.Source(character=key), 0.0, total + POSITION_STEP)
+        angle, distance, wall, level = world.heard(stage.Source(character=key), 0.0, total + POSITION_STEP, near=True)
         index = np.minimum((times * stage.RATE).astype(int), len(angle) - 1)
         poses = stage._steps_at(world.poses.get(key) or [(0.0, "standing")], times, "standing")
         people[world.spoken(key)] = [
@@ -1207,8 +1236,16 @@ def _on_stage(clip, source, world, start, opts, placer, kind):
         if turned.any():
             share = effects.envelope(turned, len(clip))
             clip = clip * (1 - share) + effects.turned_away(clip) * share
-    clip = placer.place(clip, *world.heard(source, start, audio.seconds(clip)),
-                        up=_up(opts, source, world, start, clip, kind == "step"), size=opts.size)
+    heard = world.heard(source, start, audio.seconds(clip), near=kind == "speech")
+    if kind == "speech" and source.character:
+        clip = effects.up_close(clip, heard[1])
+    up = _up(opts, source, world, start, clip, kind == "step")
+    if source.character:   # people, and what they do, stay near the middle
+        clip = effects.from_behind(clip, heard[0], effects.BACK_KEPT if kind == "speech" else 1.0)
+        heard = (effects.restrain(heard[0], world.widest(source, start, audio.seconds(clip))), *heard[1:])
+        clip = placer.place(clip, *heard, up=up, size=opts.size)
+    else:
+        clip = effects.narrower(placer.place(clip, *heard, up=up, size=opts.size))
     return audio.fade(clip, opts.fade_in, opts.fade_out or 0.0)
 
 

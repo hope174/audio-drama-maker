@@ -1,4 +1,4 @@
-"""Double-click to open Film Maker, the window for writing and making films."""
+"""Double-click to open Audio Drama Maker, the window for writing and making dramas."""
 
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 def tell(message):
     # No console here, so show problems in a standard Windows message box.
     import ctypes
-    ctypes.windll.user32.MessageBoxW(None, message, "Film Maker", 0x40)
+    ctypes.windll.user32.MessageBoxW(None, message, "Audio Drama Maker", 0x40)
 
 
 if len(sys.argv) > 1:
@@ -26,7 +26,7 @@ if len(sys.argv) > 1:
 try:
     from filmengine.app import main
 except ImportError:
-    tell("Film Maker is not set up yet. Double-click Setup.bat first, then try again.")
+    tell("Audio Drama Maker is not set up yet. Double-click Setup.bat first, then try again.")
     sys.exit(1)
 
 sys.exit(main())

@@ -11,7 +11,7 @@ a poor one is made again. The best take is kept. A take also has to be clear
 the first word is cut off. voice-habits.json, next to server.json, can ask for
 more care with certain voices: see HABITS below.
 
-Loading the models is slow, so this stays running between films and takes
+Loading the models is slow, so this stays running between dramas and takes
 requests over a connection that only this computer can reach. It closes itself
 after a few quiet minutes, or when asked to stop, which frees all its memory.
 

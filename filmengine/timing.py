@@ -12,7 +12,7 @@ Mix check, as (time, words):
 - jump_notes: someone is suddenly somewhere else without walking, or the place we listen from changes while someone
   is speaking.
 
-The film maker keeps a record of every move, line and sound as it lays out the film, and passes it here.
+Audio Drama Maker keeps a record of every move, line and sound as it lays out the drama, and passes it here.
 """
 
 import math
@@ -38,7 +38,7 @@ COUNTED = re.compile(r"\b(two dozen|a dozen|one dozen|" + "|".join(n for n in NU
 
 @dataclass
 class Moved:
-    """One move, as laid out in the film."""
+    """One move, as laid out in the drama."""
     name: str            # who walked, as written
     begin: float
     end: float

@@ -1,4 +1,4 @@
-"""What people in a film carry and do: the part of the stage that keeps a story believable.
+"""What people in a drama carry and do: the part of the stage that keeps a story believable.
 
     [item: mug, at counter, lift cup-lift, set down cup-down, sip cup-sip, holds coffee]
     [Mara: pick up mug]

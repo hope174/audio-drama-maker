@@ -1,4 +1,4 @@
-"""Where things live in the films folder."""
+"""Where things live in the audio dramas folder."""
 
 import sys
 from pathlib import Path
@@ -11,7 +11,9 @@ if getattr(sys, "frozen", False):
 else:
     ROOT = Path(__file__).resolve().parent.parent
     ENGINE_DIR = ROOT / "filmengine"
-FILMS_DIR = ROOT / "films"
+FILMS_DIR = ROOT / "audio dramas"
+if not FILMS_DIR.exists() and (ROOT / "films").exists():
+    FILMS_DIR = ROOT / "films"   # what it was called before December 2026
 SHARED_SOUNDS_DIR = ROOT / "sounds"
 SOUND_FOLDERS_FILE = ROOT / "sound-folders.txt"
 EARS_FILE = ROOT / "ears.txt"   # the head chosen on this computer, made by the ears command

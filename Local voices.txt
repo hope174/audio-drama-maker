@@ -53,8 +53,8 @@ processor. If that fails, it moves to the processor by itself.
 Why each try was kept or made again is written in take-log.txt, in the
 FilmVoices folder in your local app data folder.
 These checks apply to newly made lines. Lines already saved are not changed.
-If one still seems wrong, the film maker asks you to listen to it.
-Making a film for the first time with local voices takes much longer than usual.
+If one still seems wrong, Audio Drama Maker asks you to listen to it.
+Making a drama for the first time with local voices takes much longer than usual.
 Lines that have not changed are saved for next time.
 
 
@@ -65,7 +65,7 @@ for the next time. While it is loaded it uses a few gigabytes of memory on the
 graphics card, and some ordinary memory.
 It closes by itself after 5 minutes with no new lines to speak.
 To close it right away, run Stop voices.bat. You never need to start it
-yourself: the next film that needs it starts it.
+yourself: the next drama that needs it starts it.
 
 
 ADDING A VOICE
@@ -90,14 +90,14 @@ SETTING UP A NEW COMPUTER
 
 You need Windows, Python 3.12, and an NVIDIA graphics card with at least 6 GB of
 memory. (Without one it still works, but very slowly.) It downloads several GB.
-In PowerShell, from the film folder:
+In PowerShell, from the drama folder:
 
     py -3.12 -m venv "$env:LOCALAPPDATA\FilmVoices\env"
     $python = "$env:LOCALAPPDATA\FilmVoices\env\Scripts\python.exe"
     & $python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
     & $python -m pip install -r requirements-local.txt
 
-Then add at least one voice, as above. The first film downloads the voice model
+Then add at least one voice, as above. The first drama downloads the voice model
 and the speech recognition model.
 
 To keep the voices somewhere else, set FILM_VOICES_DIR to that folder.

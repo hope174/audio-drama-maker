@@ -1,17 +1,17 @@
-"""Command line for the film engine. The .bat files in the films folder call this.
+"""Command line for the film engine. The .bat files in the audio dramas folder call this.
 
-    python -m filmengine make <film>        make the audio file for a film
-    python -m filmengine make <film> --scene kitchen    make only one scene, by name or number
-    python -m filmengine make <film> --lines 40 60      make only some lines of the script
-    python -m filmengine check <film>       look for mistakes without making the film, then start fetching its voices
-    python -m filmengine where <film> [line]  say where everyone is after a line of the script
-    python -m filmengine where <film> --at 1:20  say where everyone is heard at a moment of the finished film
+    python -m filmengine make <drama>        make the audio file for a drama
+    python -m filmengine make <drama> --scene kitchen    make only one scene, by name or number
+    python -m filmengine make <drama> --lines 40 60      make only some lines of the script
+    python -m filmengine check <drama>       look for mistakes without making the drama, then start fetching its voices
+    python -m filmengine where <drama> [line]  say where everyone is after a line of the script
+    python -m filmengine where <drama> --at 1:20  say where everyone is heard at a moment of the finished drama
     python -m filmengine map <map>          describe a map in words, and look for mistakes in it
     python -m filmengine map <map> --from stove           what is around something
     python -m filmengine map <map> --from bed --to stove  the way from one thing to another
     python -m filmengine sound-check        see if 3D sound works on this computer
-    python -m filmengine ears [name]        list the heads films can be heard through, or choose one
-    python -m filmengine new <name>         start a new film from the template
+    python -m filmengine ears [name]        list the heads dramas can be heard through, or choose one
+    python -m filmengine new <name>         start a new drama from the template
     python -m filmengine voices [words]     list voices, e.g. "british female"
     python -m filmengine try <voice> [text] [--style "whisper, echo"]
     python -m filmengine voices-off         close the local voice software
@@ -51,11 +51,11 @@ def cmd_make(args):
     written, length = make_film(path, wav=args.wav, part=part)
     minutes, seconds = divmod(int(round(length)), 60)
     print()
-    print(f"Done. {'This part' if part else 'The film'} is {minutes} minutes {seconds} seconds long.")
+    print(f"Done. {'This part' if part else 'The drama'} is {minutes} minutes {seconds} seconds long.")
     for file in written:
         print(f"Saved as: {file}")
     if part:
-        print("The finished film was left as it was.")
+        print("The finished drama was left as it was.")
     else:
         print(f"A list of what happens when is in: output/{written[0].stem} - timeline.txt")
         print("Every line with its id is in lines.txt, next to the script.")
@@ -92,7 +92,7 @@ def cmd_check(args):
         for line, words in script.worth_checking:
             print(f"Line {line}: {words}")
     if script.foreseen:
-        print("\nLikely in the finished film, at about these times:")
+        print("\nLikely in the finished drama, at about these times:")
         for at, words in script.foreseen:
             print(f"{int(at // 60)}:{int(at % 60):02d}  {words}")
 
@@ -123,7 +123,7 @@ def cmd_sound_check(args):
         return
     problem = openal3d.works_here()
     if problem:
-        raise FilmError(f"Warning: OpenAL does not work on this computer, so films will use the old left and right sound instead of 3D. {problem}")
+        raise FilmError(f"Warning: OpenAL does not work on this computer, so dramas will use the old left and right sound instead of 3D. {problem}")
     print("3D sound works on this computer.")
     from . import steam
 
@@ -153,7 +153,7 @@ def cmd_ears(args):
         if name not in known:
             raise FilmError(f'I don\'t know the ears "{args.name}". You can use: ' + ", ".join(known) + ".")
         EARS_FILE.write_text(name + "\n", encoding="utf-8")
-        print(f"Films made from now on are heard through the {name} ears, unless their script names others.")
+        print(f"Dramas made from now on are heard through the {name} ears, unless their script names others.")
         return
     print("Ears you can use: " + ", ".join(known))
     print(f"Chosen now: {openal3d.chosen_head()}")
@@ -163,8 +163,8 @@ def cmd_ears(args):
 def cmd_new(args):
     script = create_film(" ".join(args.name))
     folder_name = script.parent.name
-    print(f"Made a new film folder: films/{folder_name}")
-    print(f"Open films/{folder_name}/script.txt to write the script.")
+    print(f"Made a new drama folder: audio dramas/{folder_name}")
+    print(f"Open audio dramas/{folder_name}/script.txt to write the script.")
     if args.open:
         os.startfile(script)
 
@@ -334,10 +334,10 @@ def main(argv=None):
         sys.stdout.reconfigure(errors="replace")
     except AttributeError:
         pass
-    parser = argparse.ArgumentParser(prog="filmengine", description="Make audio films from scripts.")
+    parser = argparse.ArgumentParser(prog="filmengine", description="Make audio dramas from scripts.")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("make", help="make the audio file for a film")
+    p = sub.add_parser("make", help="make the audio file for a drama")
     p.add_argument("film", nargs="?")
     p.add_argument("--wav", action="store_true", help="save as WAV instead of MP3")
     p.add_argument("--scene", help="make only this scene: its name, or its number")
@@ -356,8 +356,8 @@ def main(argv=None):
 
     p = sub.add_parser("where", help="say where everyone is after a line of the script")
     p.add_argument("film")
-    p.add_argument("line", nargs="?", type=int, help="the line number; leave it out for the end of the film")
-    p.add_argument("--at", help="a time in the finished film, such as 1:20, instead of a line")
+    p.add_argument("line", nargs="?", type=int, help="the line number; leave it out for the end of the drama")
+    p.add_argument("--at", help="a time in the finished drama, such as 1:20, instead of a line")
     p.set_defaults(func=cmd_where)
 
     p = sub.add_parser("map", help="describe a map in words, and look for mistakes in it")
@@ -374,11 +374,11 @@ def main(argv=None):
     p.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     p.set_defaults(func=cmd_steam_audio)
 
-    p = sub.add_parser("ears", help="list or choose whose ears films are heard through")
+    p = sub.add_parser("ears", help="list or choose whose ears dramas are heard through")
     p.add_argument("name", nargs="?")
     p.set_defaults(func=cmd_ears)
 
-    p = sub.add_parser("new", help="start a new film")
+    p = sub.add_parser("new", help="start a new drama")
     p.add_argument("name", nargs="*")
     p.add_argument("--open", action="store_true", help="open the new script in Notepad")
     p.set_defaults(func=cmd_new)
@@ -397,8 +397,8 @@ def main(argv=None):
     p.add_argument("--style", default="", help='for example "whisper, echo"')
     p.set_defaults(func=cmd_try)
 
-    p = sub.add_parser("films", help="list the films")
-    p.set_defaults(func=lambda a: print("\n".join(list_films()) or "There are no films yet."))
+    p = sub.add_parser("films", help="list the dramas")
+    p.set_defaults(func=lambda a: print("\n".join(list_films()) or "There are no dramas yet."))
 
     p = sub.add_parser("sounds", help="list sounds")
     p.set_defaults(func=cmd_sounds)

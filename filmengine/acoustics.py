@@ -3,7 +3,7 @@
 Pyroomacoustics works out how long the room rings from its size, floor and furniture, and where the first
 reflection from each wall, the floor and the ceiling comes from (the image source method). The later, blurred part is
 drawn by OpenAL like every other reverb. Everything is kept gentle on purpose: a real empty room has far more
-reverb than is pleasant to listen to in a film.
+reverb than is pleasant to listen to in a drama.
 
 Across the floor, lengths come in as film distance, and heights in metres, as in shapes.py.
 """

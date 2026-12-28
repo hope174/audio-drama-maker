@@ -71,9 +71,99 @@ class Foreseeing(ScriptCase):
         near, far, loud, _ = self.levels("")
         self.assertGreater(near - far, 8)
         near, far, loud, _ = self.levels("Even voices: on\n")
-        self.assertLess(near - far, 6.1)
+        self.assertLess(near - far, 8.1)
+        self.assertGreater(near - far, 6.5)   # but across the room still sounds further away
         self.assertGreater(loud - far, 3)   # loud is still louder
 
+
+
+class ComingClose(ScriptCase):
+    BESIDE = HOME + "[put: Mara, ahead 0.5]\n[put: Keeper at Mara, angle -40, distance 0.75]\n[follow: Mara, closely]\n"
+
+    def heard(self, text, near=True):
+        world = self.world(self.BESIDE + text)
+        world.finish(world.time + 1)
+        angle, distance, *_ = world.heard(world.find("Keeper"), 7.5, world.time - 7.5, near=near)
+        return angle, distance
+
+    def test_leaning_is_smooth_and_ends_close(self):
+        angle, distance = self.heard("[lean: Keeper at Mara, angle -20, distance 0.3]\n")
+        self.assertAlmostEqual(angle[0], -40, delta=1)
+        self.assertAlmostEqual(angle[-1], -20, delta=1)
+        self.assertAlmostEqual(distance[-1], 0.3, delta=0.02)
+        self.assertLess(np.abs(np.diff(angle)).max(), 2)
+
+    def test_only_voices_come_nearer(self):
+        self.assertEqual(self.heard("[lean: Keeper at Mara, angle -20, distance 0.3]\n", near=False)[1][-1], 0.8)
+
+    def test_leaning_away_again(self):
+        angle, distance = self.heard("[lean: Keeper at Mara, angle -20, distance 0.3]\n[pause 2]\n"
+                                     "[lean: Keeper at Mara, angle -40, distance 0.75]\n")
+        self.assertAlmostEqual(angle[-1], -40, delta=1)
+        self.assertAlmostEqual(distance[-1], 0.8, delta=0.02)
+
+    def test_not_nose_to_nose_with_someone_who_turned_to_them(self):
+        angle, _ = self.heard("[face: Mara to Keeper]\n[pause 1]\n[pause 1]\n[lean: Keeper at Mara, angle 20, distance 0.3]\n")
+        self.assertAlmostEqual(angle[-1], 20, delta=2)
+
+    def test_the_one_who_leans_keeps_facing_the_same_way(self):
+        world = self.world(self.BESIDE + "[lean: Mara at Keeper, angle 20, distance 0.3]\n")
+        world.finish(world.time + 1)
+        self.assertLess(np.abs(world._turned).max(), 1e-6)
+
+    def test_leaning_right_after_a_long_walk(self):
+        self.world(HOME + "[put: Mara, ahead 0.5]\n[put: Keeper at porch]\n[open: front door]\n[move: Keeper to Mara]\n"
+                   "[lean: Keeper at Mara, angle -20, distance 0.3]\n")
+
+    def test_a_hug_from_too_far_away(self):
+        rules = render.house_rules.Rules(close=["click*"])
+        with mock.patch.object(render.house_rules, "load", return_value=rules):
+            def noted(more):
+                return " ".join(words for _, words in render.foresee(self.read(self.BESIDE + more + "[sound: click, at Mara]\nKeeper: Hello.\n")))
+            self.assertIn("nobody is close enough", noted(""))
+            self.assertNotIn("nobody is close enough", noted("[lean: Keeper at Mara, angle -20, distance 0.3]\n"))
+
+
+class NearTheMiddle(ScriptCase):
+    PAIR = HOME + "[put: Mara, ahead 0.5]\n[put: Keeper at Mara, angle -40, distance 0.75]\n[listener: between Mara and Keeper]\n"
+
+    def sides(self, text, near=True):
+        world = self.world(self.PAIR + text)
+        world.finish(world.time + 1)
+        return world, [world.heard(world.find(n), 40, 1, near=near) for n in ("Mara", "Keeper")]
+
+    def test_two_people_are_side_by_side(self):
+        _, (mara, keeper) = self.sides("")
+        self.assertAlmostEqual(mara[0][-1], -25, delta=2)
+        self.assertAlmostEqual(keeper[0][-1], 25, delta=2)
+
+    def test_we_stay_put_when_one_leaves(self):
+        world, (mara, _) = self.sides("[move: Keeper to sink]\n")
+        self.assertAlmostEqual(mara[0][-1], -25, delta=2)
+
+    def test_both_come_nearer_when_they_touch(self):
+        _, (mara, keeper) = self.sides("[lean: Keeper at Mara, angle -20, distance 0.3]\n")
+        self.assertLess(mara[1][-1], 0.5)
+        self.assertLess(keeper[1][-1], 0.5)
+        self.assertLess(keeper[0][-1] - mara[0][-1], 25)
+        self.assertGreater(keeper[0][-1] - mara[0][-1], 10)
+
+    def test_holding_hands_is_nearer_too(self):
+        _, (mara, _) = self.sides("[lean: Keeper at Mara, angle -30, distance 0.5]\n")
+        self.assertAlmostEqual(mara[1][-1], 0.58, delta=0.03)
+
+    def test_no_voice_is_far_out_to_a_side(self):
+        around = np.linspace(-720, 720, 2881)
+        drawn = render.effects.restrain(around, np.full(len(around), 25.0))
+        self.assertLessEqual(np.abs(drawn).max(), 25)
+        self.assertLess(np.abs(np.diff(drawn)).max(), 0.6)
+        self.assertGreater(render.effects.restrain(np.array([90.0]), 25.0)[0], 20)
+        self.assertLess(render.effects.restrain(np.array([-140.0]), 25.0)[0], -20)
+
+    def test_someone_in_another_place(self):
+        script = self.read(HOME + "[put: Mara at sink]\n[put: Keeper at porch]\n[listener: between Mara and Keeper]\nMara: Hello.\n")
+        _, problems = render.rehearse(script)
+        self.assertIn("different places", str(problems[0]))
 
 
 class Notes(unittest.TestCase):

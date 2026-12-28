@@ -11,7 +11,7 @@ THE SHAPE OF A SCRIPT
 
 A script goes in this order. Only the cast and at least one spoken line are needed.
 1. Notes and the title.
-2. The cast: who is in the film and which voice each one has.
+2. The cast: who is in the drama and which voice each one has.
 3. Everything that happens, from the start to the end, one thing on each line.
 
 Example:
@@ -290,7 +290,7 @@ Wrong:
 MAPS
 
 A map describes a whole building in plain words, in its own text file. The engine works out every position.
-map brings in all its rooms at once. The file can be beside the script, or in the films folder.
+map brings in all its rooms at once. The file can be beside the script, or in the audio dramas folder.
 [map: cottage] finds cottage map.txt or cottage.txt. Script guide.txt shows how to write one.
 Anything people use gets a place to stand, such as front of the stove.
 Right:
@@ -365,6 +365,35 @@ Wrong:
     [put: Mara, angle 35, distance 2]
     [move: Mara to sink, Keeper on the left]
     (Nobody has said where Keeper is yet. Use put first.)
+
+
+LEANING CLOSE
+
+lean slides someone close to another person, or away again, smoothly and with no footsteps. Use it for a hug, a kiss,
+holding hands, or words in someone's ear. The angle and distance are measured from the person they lean to, and the
+way that person faces. They stay sitting or lying down. It takes 1.2 seconds, or give it a length. The story goes on
+meanwhile. When we follow someone closely, the voice of whoever touches them sounds nearer than any other.
+Right:
+    [place: Kitchen]
+    [put: Mara, ahead 0.5]
+    [put: Keeper at Mara, angle -40, distance 0.75]
+    [follow: Mara, closely]
+    [lean: Keeper at Mara, angle -20, distance 0.3]
+    [pause 1.5]
+    Keeper: I've got you.
+    [lean: Keeper at Mara, angle -40, distance 0.75, length 2]
+Wrong:
+    [place: Kitchen]
+    [put: Mara, ahead 0.5]
+    [put: Keeper, back 2]
+    [lean: Keeper at Mara, angle -20, distance 0.3]
+    (He is too far away. Walk there first, with [move: Keeper to Mara].)
+Wrong:
+    [place: Kitchen]
+    [put: Mara, ahead 0.5]
+    [put: Keeper at Mara, angle -40, distance 0.75]
+    [lean: Keeper at Mara]
+    (Say the angle and distance too.)
 
 
 PEOPLE WHO DO THINGS
@@ -483,11 +512,15 @@ Right:
     (We hear through Mara's own ears. The room moves around her.)
     [listener: at sink]
     [listener: middle]
+    [put: Mara, ahead 0.5]
+    [put: Keeper at Mara, angle -40, distance 0.75]
+    [listener: between Mara and Keeper]
+    (Right by the two of them, turned to them. The first is a little to the left, the other a little to the right.)
 
 
 3D SOUND
 
-Every film is made in 3D, for headphones, so directions sound as they do to real ears.
+Every drama is made in 3D, for headphones, so directions sound as they do to real ears.
 above, below, overhead and up set how high a sound is.
 Right:
     [sound: beep, overhead]
@@ -506,11 +539,11 @@ Wrong:
 
 EARS
 
-Everyone's ears are different. Ears chooses the head a whole film is heard through, and ears in
+Everyone's ears are different. Ears chooses the head a whole drama is heard through, and ears in
 square brackets changes it part of the way, for comparing them.
 Right:
     Ears: studio
-    Narrator: Every sound in this film is heard through the studio ears.
+    Narrator: Every sound in this drama is heard through the studio ears.
     [ears: sharp]
     [sound: click, behind]
 Wrong:
@@ -598,8 +631,8 @@ Wrong:
 
 SHARED FILES, AND THINGS TO AVOID
 
-use brings in another text file, such as house.txt, with places and actions many films share.
-It can be beside the script, or in the films folder. It only sets things up, so nothing is heard
+use brings in another text file, such as house.txt, with places and actions many dramas share.
+It can be beside the script, or in the audio dramas folder. It only sets things up, so nothing is heard
 until the script goes to a place or does an action.
 avoid makes the check complain if a sound or style is ever used. A star means any ending.
 Right:
@@ -655,9 +688,9 @@ Right:
     [scene: The Lighthouse Stairs]
 
 
-A WHOLE SHORT FILM
+A WHOLE SHORT DRAMA
 
-This is a complete script that works. Copy it into a new film's script.txt to try it.
+This is a complete script that works. Copy it into a new drama's script.txt to try it.
 Example:
     Title: The Visitor
     Narrator = Ryan

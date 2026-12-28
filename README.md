@@ -1,10 +1,10 @@
 # Film Engine
 
-Turns plain-text scripts into audio films: Edge TTS neural voices (or Windows SAPI voices) for the
+Turns plain-text scripts into audio dramas: Edge TTS neural voices (or Windows SAPI voices) for the
 characters, plus sound effects, looping music and ambience, voice effects and positional audio.
 
-The person making films should start with `Read me first.txt`, `Syntax.txt` and `Script guide.txt`,
-and use `Film Maker.bat` (the window) or the other `.bat` files. AI agents making films follow `AGENTS.md` (`CLAUDE.md` imports it).
+The person making dramas should start with `Read me first.txt`, `Syntax.txt` and `Script guide.txt`,
+and use `Audio Drama Maker.bat` (the window) or the other `.bat` files. AI agents making dramas follow `AGENTS.md` (`CLAUDE.md` imports it).
 This file is for whoever maintains the engine.
 
 ## Setup
@@ -13,28 +13,28 @@ This file is for whoever maintains the engine.
 and ffmpeg. ffmpeg is optional: without it, MP3 and OGG output are written by libsndfile (through
 soundfile), and only wav/mp3/flac/ogg can be read (via miniaudio).
 
-## Film Maker (the window)
+## Audio Drama Maker (the window)
 
-`filmengine/app.py` is a wxPython window: a film list, a script editor, a messages box, and menus
+`filmengine/app.py` is a wxPython window: a drama list, a script editor, a messages box, and menus
 for inserting characters, lines, sounds, pauses, stops and scenes, plus make, check and play.
 It is built for screen reader users. It only uses native controls (ListBox, TextCtrl, Choice and the
 standard dialogs), puts a mnemonic label before every control, gives every action a menu item and
-a shortcut, and reports results in dialogs. Making a film runs on a worker thread, and its
+a shortcut, and reports results in dialogs. Making a drama runs on a worker thread, and its
 progress goes to the messages box through `wx.CallAfter`. When a check fails, the cursor moves to
-the first problem line. Launch it with `Film Maker.pyw`, which opens through the pyw launcher, or `Film Maker.bat`,
+the first problem line. Launch it with `Audio Drama Maker.pyw`, which opens through the pyw launcher, or `Audio Drama Maker.bat`,
 which finds Python itself. The speed, pitch and volume sliders write `rate`, `pitch` and `volume`
 options, and `split_settings` reads them back so a cast line can be edited.
 
 `filmengine/films.py` has the operations the app and the command line share: find, create,
-check and make a film, and make a voice sample.
+check and make a drama, and make a voice sample.
 
 ## Command line
 
 All `.bat` files call `filmengine\run.bat`, which finds Python and runs `python -m filmengine`:
 
-    python -m filmengine make <film> [--wav] [--play] [--ask-play]
-    python -m filmengine check <film>
-    python -m filmengine where <film> [line]
+    python -m filmengine make <drama> [--wav] [--play] [--ask-play]
+    python -m filmengine check <drama>
+    python -m filmengine where <drama> [line]
     python -m filmengine sound-check
     python -m filmengine new <name> [--open]
     python -m filmengine voices [british female | en-AU | all] [--refresh]
@@ -45,8 +45,8 @@ All `.bat` files call `filmengine\run.bat`, which finds Python and runs `python 
     python -m filmengine.check_syntax_file
     python -m unittest discover tests
 
-`<film>` is a folder name under `films/`, a folder path, or a script path. Exit codes: 0 OK,
-1 a problem the user can fix (script, missing film, network), 2 an engine bug.
+`<drama>` is a folder name under `audio dramas/`, a folder path, or a script path. Exit codes: 0 OK,
+1 a problem the user can fix (script, missing drama, network), 2 an engine bug.
 
 `words` prints every accepted option word straight from the parser's tables. `check_syntax_file`
 runs every labelled example in `Syntax.txt` through the parser and `render.check`, and fails if any
@@ -70,7 +70,7 @@ example doesn't behave as labelled. Run it after any change to the script format
    Music, ambience and background are named channels that loop until stopped or the end.
    A `Walk` expands into single steps from a numbered file set (`_walk`), seeded by line number.
    `stage.py` holds the `World`: places, spots, doors, emitters, characters' paths and the listener, in flat
-   coordinates. Cues change it during layout. Once the film is laid out, `World.heard` gives the angle,
+   coordinates. Cues change it during layout. Once the drama is laid out, `World.heard` gives the angle,
    distance and wall (closed door) of each placed sound, 100 times a second, and `effects.place_sound`
    applies them. A sound that keeps still goes through `effects.position`, so it is exactly what the same
    angle and distance give when written by hand. `rehearse` runs the cues with no sound, for `check`,
@@ -87,10 +87,10 @@ example doesn't behave as labelled. Run it after any change to the script format
    (`runs`, `mention_notes`) and counted sounds (`count_notes`), from the moves, lines and sounds `_render` records.
    `carried_notes` finds a sound that goes along with someone who walks off, and `jump_notes` someone who is somewhere new
    without walking, or a change of listener during a line.
-   `render.foresee` is `_render` with `plan=True`: it lays out the film without speaking, mixing or saving, with `_stand_in`
+   `render.foresee` is `_render` with `plan=True`: it lays out the drama without speaking, mixing or saving, with `_stand_in`
    noise of about the right length and loudness for lines not spoken yet. `check` passes on what it finds as `Script.foreseen`.
    That includes someone overtaking the one they follow, someone in a doorway nobody heard arrive, and one line far louder than the rest.
-   A whole-film make saves `<Title> - positions.json` (`_save_positions`), which `where <film> --at 1:20` reads.
+   A whole-drama make saves `<Title> - positions.json` (`_save_positions`), which `where <drama> --at 1:20` reads.
    `people.py` holds `Company`, the half of `World` that knows what people carry and whether they are awake. `[Mara: pick up mug]`
    is parsed by `script._parse_person`: walking, turning, sitting and doors become the ordinary cues, and the rest an `act` cue
    for `Company.act`, which raises `StageError` for what can't happen and adds to `World.notes` for what is only odd.
@@ -106,13 +106,13 @@ example doesn't behave as labelled. Run it after any change to the script format
    failure falls back to the deprecated stereo panning in `effects.OldPlacer`, with a warning
    (`render.placed_in_3d`). Nothing else may use `OldPlacer`. The DLL, its licence and fixed settings are in `filmengine/openal/`.
 3. The mix is summed in float32 at 44.1 kHz stereo. `loudness.py` sets the voices to -18 LUFS (BS.1770, gated), so
-   every film is equally loud, and a limiter holds true peaks at -1 dB. `render._dip` ducks music under speech,
+   every drama is equally loud, and a limiter holds true peaks at -1 dB. `render._dip` ducks music under speech,
    most in 300 to 4,000 Hz where words are. `audio.save` writes the result.
 
 Each render also writes `output/<title> - timeline.txt`, ending with a mix check from `mixcheck.py`
 (levels compared with the voices, what the limiter turned down, dead silence), and `lines.txt` (line ids). A file at
-`films/<film>/voice/L012.wav` replaces generated line L012, the convention from the earlier
-"bat film" project.
+`audio dramas/<drama>/voice/L012.wav` replaces generated line L012, the convention from the earlier
+"bat drama" project.
 
 Effects are in `effects.py` (`EFFECTS` maps script words to functions; `position` handles angle,
 distance and movement). Speaking styles and synonyms are tables at the top of `script.py`.
@@ -120,20 +120,20 @@ Built-in procedural sounds are in `builtin_sounds.py`.
 
 `mixcheck.covered_notes` finds words that something covers: `clearness` compares each line with everything else in the mix, in six
 bands weighted as in the Speech Intelligibility Index, every 50 ms. Below `CLEAR_ENOUGH` for about a word, the line is listed. This
-needs the finished mix, so only a whole-film make does it, not `check`.
+needs the finished mix, so only a whole-drama make does it, not `check`.
 `rules.py` reads private rules from `Rules to check.txt`. `[group:]` is kept in `Script.groups`, and `SoundFinder.pick` takes the turns.
-`_end_after_words` chooses where music told to `end 12 after last words` begins, once the film is laid out.
+`_end_after_words` chooses where music told to `end 12 after last words` begins, once the drama is laid out.
 
 ### Heads and reverb
 
 `Ears.wear(head)` switches the HRTF by resetting the loopback device, and each head is calibrated once. `average` is
-OpenAL's built-in head, and the others are `filmengine/openal/heads/*.mhr`, whose README says how they were made. A film uses its
+OpenAL's built-in head, and the others are `filmengine/openal/heads/*.mhr`, whose README says how they were made. A drama uses its
 `Ears:` line, then `ears.txt` (written by the `ears` command, not in git), then `average`. `[ears:]` changes it partway.
 
 `[reverb:]` gives a place a `reverb.Room`, which `reverb.py` turns into settings for OpenAL's EAX reverb. `Ears.room` draws
 only the wet sound, with the source silenced by a filter, and scales it so that amount 100 is as much energy as the voice at
 distance 1. `render._answers` adds it as extra `Placed` sounds of kind `room`, so the dry sound is never touched and a
-film with no reverb is the same as before. A place's reverb surrounds a listener who is in it, and is folded to
+drama with no reverb is the same as before. A place's reverb surrounds a listener who is in it, and is folded to
 mono and placed at the doorway for one who isn't. Beds (music, ambience, emitters) get none.
 
 ### Saved pieces, parts and chapters
@@ -143,8 +143,8 @@ their inputs and of the code that made them, so nothing needs clearing by hand. 
 drawn sounds, reverbs, and sound files that are slow to open. `Placer._draw_sized` draws long sounds in stretches of 10 seconds,
 with a short run-up, so an edit only redraws the stretches where something moved.
 
-`make --scene` and `make --lines` (a `render.Part`) lay out the whole film, then place and mix only what is heard in that stretch. It uses
-the gain of the last whole film (`.cache/film-gains.json`), so it is as loud as it will be there. Scenes become chapters through ffmpeg.
+`make --scene` and `make --lines` (a `render.Part`) lay out the whole drama, then place and mix only what is heard in that stretch. It uses
+the gain of the last whole drama (`.cache/film-gains.json`), so it is as loud as it will be there. Scenes become chapters through ffmpeg.
 
 ### Several things at once
 
@@ -181,20 +181,20 @@ tries it out in a child process, and keeps it in `%LOCALAPPDATA%\FilmEngine\stea
 
 ## Git
 
-`films/` is ignored: the repository is public and the films are private, so they stay on this
-computer and in OneDrive. `examples/the-lighthouse` is a tracked example film. `.cache/`, every
+`audio dramas/` is ignored: the repository is public and the dramas are private, so they stay on this
+computer and in OneDrive. `examples/the-lighthouse` is a tracked example drama. `.cache/`, every
 `output/` folder and every `lines.txt` are ignored, since they can be made again. `Save my work.bat` runs `git add -A` and a dated commit.
-The remote is https://github.com/hope174/film-engine (public).
+The remote is https://github.com/hope174/audio-drama-maker (public).
 
 ## Releases
 
-`build/make_release.py <version>` builds `Film Maker.exe` with PyInstaller (one folder, no console)
+`build/make_release.py <version>` builds `Audio Drama Maker.exe` with PyInstaller (one folder, no console)
 and zips it with `build/Read me first.txt` (the read-me for downloaders), `Syntax.txt`,
-`Script guide.txt`, `sound-folders.txt`, the example script and empty `films` and `sounds` folders.
+`Script guide.txt`, `sound-folders.txt`, the example script and empty `dramas` and `sounds` folders.
 Run it with a Python that has `requirements.txt` and `pyinstaller` installed, ideally a venv.
 The output goes to `%TEMP%\film-maker-build`, because OneDrive locks files in the build folders.
 Upload the zip with `gh release create v<version> <zip>`.
 
 When frozen, `paths.py` puts `ROOT` next to the exe and reads `template_script.txt` from the bundle.
-`Film Maker.exe <command>` (and `Film Maker.pyw <command>`) runs the same commands as `run.bat`
+`Audio Drama Maker.exe <command>` (and `Audio Drama Maker.pyw <command>`) runs the same commands as `run.bat`
 without the window. With no console, the output goes to `.cache/last-run.txt`.

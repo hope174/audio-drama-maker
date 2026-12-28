@@ -1,5 +1,5 @@
 @echo off
-rem Plays a voice so you can hear it before using it in a film.
+rem Plays a voice so you can hear it before using it in a drama.
 cd /d "%~dp0"
 :again
 echo.

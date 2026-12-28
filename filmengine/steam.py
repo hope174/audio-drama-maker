@@ -3,7 +3,7 @@
 It sends many rays from a source the size of a head, so a sound fades smoothly behind the edge, or over the top, of
 something in the way. shapes.py asks for it, and uses its own simpler sums when Steam Audio isn't here.
 
-Nothing else uses it. OpenAL still gives sounds their direction, so films keep the heads and loudness they have.
+Nothing else uses it. OpenAL still gives sounds their direction, so dramas keep the heads and loudness they have.
 
 The library is 50 MB, so it isn't kept with the engine: install() fetches Valve's own release into the user's
 AppData folder, checks it is the right file, and tries it out in another process. Only then is it ever used.
@@ -264,16 +264,16 @@ def install(say=print):
                         made.update(block)
                         f.write(block)
             except OSError as e:
-                raise FilmError(f"Steam Audio could not be downloaded. Films work without it. ({e})")
+                raise FilmError(f"Steam Audio could not be downloaded. Dramas work without it. ({e})")
             if made.hexdigest() != ZIP_HASH:
-                raise FilmError("The Steam Audio download isn't the file it should be, so it was thrown away. Films work without it.")
+                raise FilmError("The Steam Audio download isn't the file it should be, so it was thrown away. Dramas work without it.")
             part = FOLDER / "phonon.part"
             with zipfile.ZipFile(packed) as z:
                 part.write_bytes(z.read(INSIDE))
             os.replace(part, LIBRARY)
     problem = _try_out()
     if problem:
-        raise FilmError(f"Steam Audio does not work on this computer, so films will do without it. {problem}")
+        raise FilmError(f"Steam Audio does not work on this computer, so dramas will do without it. {problem}")
     WORKS.write_text("Steam Audio was tried out here, and it works.\n", encoding="utf-8")
     _steam = None
     say(f"Steam Audio {NAME} is ready.")

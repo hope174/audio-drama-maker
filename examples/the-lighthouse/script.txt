@@ -1,5 +1,5 @@
-﻿# An example film that shows off what the engine can do.
-# Make it with:  Make a film.bat  the-lighthouse
+﻿# An example drama that shows off what the engine can do.
+# Make it with:  Make an audio drama.bat  the-lighthouse
 
 Title: The Lighthouse Keeper
 

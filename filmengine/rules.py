@@ -8,9 +8,10 @@
     Never cast: Narrator
     Always cast: Mara = Jenny, soft
     Not twice within 20 seconds: mug-down*, cloth*
+    Only when close: hug*, kiss*
 
-A star means any ending, or any beginning. It is looked for beside the film, beside its series, and in the film notes.
-Whatever breaks a rule is listed as worth checking, not as a mistake, since a film may do it on purpose.
+A star means any ending, or any beginning. It is looked for beside the drama, beside its series, and in the film notes.
+Whatever breaks a rule is listed as worth checking, not as a mistake, since a drama may do it on purpose.
 """
 
 import re
@@ -36,6 +37,7 @@ class Rules:
     cast: list = field(default_factory=list)
     voices: list = field(default_factory=list)   # [(name, voice, option words, the line as written)]
     twice: list = field(default_factory=list)    # [(seconds, pattern)]
+    close: list = field(default_factory=list)    # sounds that need someone within reach, such as a hug
     own: list = field(default_factory=list)      # [(name, option word)] for what one person never uses on a line
     unclear: list = field(default_factory=list)  # lines of the file that make no sense
 
@@ -46,7 +48,7 @@ def stem(name):
 
 
 def load(script_path):
-    """The rules for a film. Films outside the films folder, such as the examples, only have the ones beside them."""
+    """The rules for a drama. Dramas outside the audio dramas folder, such as the examples, only have the ones beside them."""
     folders = use_folders(script_path)
     if FILMS_DIR.resolve() not in Path(script_path).resolve().parents:
         folders = folders[:1]
@@ -71,6 +73,9 @@ def _read(rules, text, where):
             return
         if head in ("never say", "never play", "never use", "never cast"):
             getattr(rules, head.split()[1]).extend(items)
+            return
+        if head == "only when close":
+            rules.close += items
             return
         if head.startswith("never for "):
             rules.own += [(head[len("never for "):], SYNONYMS.get(i, i)) for i in items]

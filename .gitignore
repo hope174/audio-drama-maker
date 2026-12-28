@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 
 # The films themselves stay private, on this computer only.
+audio dramas/
+film notes/
 films/
 
 # Finished films and line lists, made again from the script at any time.

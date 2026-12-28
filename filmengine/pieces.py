@@ -1,7 +1,7 @@
-"""Finished pieces of sound, kept so that making a film again only redoes what changed.
+"""Finished pieces of sound, kept so that making a drama again only redoes what changed.
 
 A piece is saved under a fingerprint of everything that went into it, so a piece that is found is always right and
-nothing ever has to be thrown away by hand. They live outside the films folder, which may be copied to OneDrive,
+nothing ever has to be thrown away by hand. They live outside the audio dramas folder, which may be copied to OneDrive,
 and the ones used longest ago are deleted when they take up too much room.
 """
 

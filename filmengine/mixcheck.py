@@ -3,7 +3,7 @@ the timeline, so someone who can't listen can still find sounds that are too lou
 too quiet, or moments of dead silence.
 
 Levels are compared with the voices, not with an absolute scale: "6 dB louder than the
-voices" means the same whatever the final film volume is.
+voices" means the same whatever the final drama volume is.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -102,7 +102,7 @@ def _slice(clip, start, begin, n):
 
 def covered_notes(speech, others, mix, voices, own_rooms):
     """Lines with words that something else covers, as (time, words). speech: (start, clip, label, text). others:
-    (start, clip, label) of everything that may cover them, as heard. mix and voices are the film before it is turned up, with
+    (start, clip, label) of everything that may cover them, as heard. mix and voices are the drama before it is turned up, with
     and without the rest. own_rooms: (start, clip) of the reverb of the voices, which covers nothing."""
     def look(line):
         start, clip, label, text = line
@@ -164,8 +164,8 @@ def sudden_notes(speech, voice, meant=()):
 
 def report(speech, sounds, beds, mix, held_down, film_end, ending, notes=()):
     """speech and sounds: lists of (start, clip, label, scene). beds: (start, clip, label, kind, ducked).
-    mix is the finished film; held_down is the limiter's gain for each ms.
-    notes are other things noticed while laying out the film, as (time, words).
+    mix is the finished drama; held_down is the limiter's gain for each ms.
+    notes are other things noticed while laying out the drama, as (time, words).
     Returns the report lines."""
     out = ["", "Mix check"]
     if not speech:
@@ -184,7 +184,7 @@ def report(speech, sounds, beds, mix, held_down, film_end, ending, notes=()):
             worries += 1
             way = "louder" if diff > 0 else "quieter"
             out.append(f"The voices in the scene {scene or 'at the start'} are about {_db(diff)} {way} "
-                       f"than in the rest of the film.")
+                       f"than in the rest of the drama.")
     # Single lines, then one-off sounds.
     for start, words in loudness_notes([(start, lv, label) for lv, start, label, _ in speech_levels],
                                        [(start, level(clip), label) for start, clip, label, _ in sounds], voice):

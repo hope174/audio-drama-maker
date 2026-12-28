@@ -3,7 +3,7 @@ voice such as Microsoft David, the voice many screen readers use, or with a
 local voice that runs on this computer.
 
 Every spoken line is cached by its voice, words and settings, so making a
-film again only fetches lines that changed.
+drama again only fetches lines that changed.
 """
 
 import asyncio
@@ -103,7 +103,7 @@ def _early_lock():
 
 
 def wait_for_early(seconds=EARLY_SECONDS):
-    """Wait while the voices of a film are being fetched early, so that no line is asked for twice. Returns the lock,
+    """Wait while the voices of a drama are being fetched early, so that no line is asked for twice. Returns the lock,
     or None if it took too long, or this computer has no such locks. Closing it, or forgetting it, lets others in."""
     until = time.monotonic() + seconds
     try:
@@ -128,7 +128,7 @@ def speak_early(requests):
 
 
 def start_early(script_path):
-    """Begin speak_early for a film in a program of its own, and don't wait for it."""
+    """Begin speak_early for a drama in a program of its own, and don't wait for it."""
     start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "filmengine"]
     try:
         subprocess.Popen(start + ["speak-early", str(script_path)], cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

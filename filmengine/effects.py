@@ -282,6 +282,40 @@ def position(audio, angle=None, distance=None, movement=None):
 FAR_LEVELS = [1.3, 1.5, 1.9, 2.4, 3.0, 3.8, 5.0, 8000 / 1200]  # distances, matching the dulling in position()
 
 
+THINGS_WIDE = 0.65   # how much of the width of sounds that aren't people is kept
+BACK_KEPT = 0.5      # how much of the dullness of being behind us a voice keeps, so words stay clear
+
+
+def restrain(angle, widest):
+    """Which way to draw someone, so they are never far out to a side. Small angles stay as they are, and nothing jumps.
+    Behind us they are drawn in front, on the same side, and it is their dullness that says they are behind."""
+    aside = np.degrees(np.arcsin(np.clip(np.sin(np.radians(angle)), -1, 1)))
+    return widest * np.tanh(aside / widest)
+
+
+def from_behind(audio, angle, kept=1.0):
+    """As dull and quiet as from_afar makes what is behind us."""
+    back = np.clip(-np.cos(np.radians(angle)), 0, None) * kept
+    if not back.any():
+        return audio
+    b = envelope(back, len(audio))
+    return (((1 - 0.65 * b) * audio + 0.65 * b * _filter(audio, "lowpass", 2200, order=2)) * (1 - 0.2 * b)).astype(np.float32)
+
+
+def narrower(audio, kept=THINGS_WIDE):
+    """The same sound, closer to the middle."""
+    middle = audio.mean(axis=1, keepdims=True)
+    return (middle + kept * (audio - middle)).astype(np.float32)
+
+
+def up_close(audio, distance):
+    """A voice right beside your ear has a little more warmth. distance is an array over the clip."""
+    share = np.clip((0.7 - np.asarray(distance)) / 0.35, 0, 1)
+    if not share.any():
+        return audio
+    return (audio + 0.35 * envelope(share, len(audio)) * _filter(audio, "lowpass", 250, order=2)).astype(np.float32)
+
+
 def from_afar(audio, angle, distance, behind=0.7):
     """A sound in mono, as loud and as dull as its distance makes it, before it is given a side.
     behind is how much duller it is at the back."""
@@ -383,7 +417,7 @@ def journey(opts, samples):
 
 
 class OldPlacer:
-    """DEPRECATED: the old left and right panning. Films use openal3d.Placer, which has the same
+    """DEPRECATED: the old left and right panning. Dramas use openal3d.Placer, which has the same
     methods. This one is only here for a computer where OpenAL fails, and render.py gives a warning
     when that happens. Don't use it for anything new. It ignores height (up), size, heads and reverb."""
 

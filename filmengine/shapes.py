@@ -1,7 +1,7 @@
 """Shapes for the stage: furniture, walls and people seen from above, with a height.
 
 stage.py uses this to walk people around things, and to know when something stands between
-a sound and the listener. It is plain geometry, with no physics engine, because films only
+a sound and the listener. It is plain geometry, with no physics engine, because dramas only
 need to know where things are. Lengths are in the same units as the script word "distance",
 and a person standing up is about 1.7 tall.
 """

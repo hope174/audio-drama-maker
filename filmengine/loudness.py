@@ -1,8 +1,8 @@
-"""How loud a film is, and the limiter that keeps its loudest moments from distorting.
+"""How loud a drama is, and the limiter that keeps its loudest moments from distorting.
 
 Loudness is measured as broadcasters do (ITU-R BS.1770, in LUFS), which is close to how loud ears
-find it. Films are set by their voices, so every film's voices are equally loud, however loud a door
-slam is. The limiter turns the film down smoothly for just the moments that would be too loud.
+find it. Dramas are set by their voices, so every drama's voices are equally loud, however loud a door
+slam is. The limiter turns the drama down smoothly for just the moments that would be too loud.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -62,7 +62,7 @@ def loudness(audio):
 
 
 def film_gain(voices, mix):
-    """How much to turn a film up or down, so that its voices are as loud as in every other film."""
+    """How much to turn a drama up or down, so that its voices are as loud as in every other drama."""
     heard = loudness(voices)
     if heard is None:
         peak = float(np.abs(mix).max()) if len(mix) else 0.0

@@ -1,7 +1,7 @@
 """Finding sounds by what they sound like, such as "a heavy wooden door closing softly".
 
 Every sound in the shared folders is described once by the CLAP model, and measured: its length, how loud it is and
-how long it rings on. The descriptions are kept in a small database outside the films folder. Words are
+how long it rings on. The descriptions are kept in a small database outside the audio dramas folder. Words are
 described by the same model, and the sounds with the closest descriptions are the answer.
 
 Scanning is done by sound_index_worker.py in another process. A damaged sound file can crash or freeze whatever opens

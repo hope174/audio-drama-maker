@@ -47,7 +47,7 @@ class Action:
 
 
 def use_folders(script_path):
-    """Where shared files are looked for: beside the film, beside its series, then the films folder."""
+    """Where shared files are looked for: beside the drama, beside its series, then the audio dramas folder."""
     film = Path(script_path).resolve().parent
     return [film, film.parent, FILMS_DIR / "film notes", FILMS_DIR]
 
@@ -181,7 +181,7 @@ class Expander:
         path = find_shared(name.strip(), self.script_path) if name.strip() else None
         if path is None:
             self.problem(source, f'I can\'t find a file called "{name}". Put {name or "it"}.txt beside the script, '
-                         "or in the films folder.")
+                         "or in the audio dramas folder.")
             return
         if path in self.used:
             return
@@ -199,7 +199,7 @@ class Expander:
         path = (find_shared(f"{name} map", self.script_path) or find_shared(name, self.script_path)) if name else None
         if path is None:
             self.problem(source, f'I can\'t find a map called "{name}". Put {name or "it"}.txt beside the script, '
-                         "or in the films folder.")
+                         "or in the audio dramas folder.")
             return
         if path in self.used:
             return

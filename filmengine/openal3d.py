@@ -1,4 +1,4 @@
-"""3D sound for headphones, using OpenAL Soft. Every film is placed with it.
+"""3D sound for headphones, using OpenAL Soft. Every drama is placed with it.
 
 OpenAL is only used for direction: it copies what a head and two ears do to a sound, so that
 behind, above and to one side are heard as they really are. Loudness, distance and closed doors are
@@ -10,7 +10,7 @@ Everyone's ears are different, so there are several heads to choose from, in ope
 Nothing is played. OpenAL draws the sound straight into memory (a "loopback" device), so no
 sound card is needed. OpenAL can misbehave on some computers, so it is first tried out in
 a separate process, where a crash does no harm: see works_here(). When it can't be used,
-films fall back to the old panning in effects.OldPlacer, with a warning.
+dramas fall back to the old panning in effects.OldPlacer, with a warning.
 """
 
 import ctypes
@@ -54,7 +54,7 @@ REVERB_SETTINGS = {"density": 1, "diffusion": 2, "gain": 3, "gain_high": 4, "dec
 
 
 class OpenALError(Exception):
-    """3D sound can't be used. Films fall back to the old panning, with a warning."""
+    """3D sound can't be used. Dramas fall back to the old panning, with a warning."""
 
 
 _library = None
@@ -119,7 +119,7 @@ def _load():
 
 
 def chosen_head():
-    """The head chosen on this computer with the ears command, for films that don't name one."""
+    """The head chosen on this computer with the ears command, for dramas that don't name one."""
     try:
         name = EARS_FILE.read_text(encoding="utf-8-sig").strip().lower()
     except OSError:
@@ -128,7 +128,7 @@ def chosen_head():
 
 
 def heads():
-    """The names of the heads a film can be heard through."""
+    """The names of the heads a drama can be heard through."""
     return [USUAL_HEAD] + sorted(f.stem for f in HEADS.glob("*.mhr"))
 
 
@@ -419,7 +419,7 @@ class Placer:
 
     def _draw_sized(self, audio, angle, distance, up, size=None, away=None):
         """Draw a sound, or find it already drawn. A long one, such as a fridge through a whole scene, is done in
-        stretches, so changing one moment of a film doesn't mean drawing all of it again."""
+        stretches, so changing one moment of a drama doesn't mean drawing all of it again."""
         angle, distance = np.asarray(angle, dtype=float), np.asarray(distance, dtype=float)
         up = np.full(len(angle), float(up or 0.0)) if np.ndim(up) == 0 else np.asarray(up, dtype=float)
 
@@ -490,7 +490,7 @@ _verdict = None
 
 def works_here():
     """"" if 3D sound works on this computer, or why it doesn't. The test runs in another process,
-    so even a crash or a freeze inside OpenAL can't hurt the film maker."""
+    so even a crash or a freeze inside OpenAL can't hurt Audio Drama Maker."""
     global _verdict
     if _verdict is None:
         start = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "filmengine"]

@@ -1,26 +1,26 @@
 ---
 name: make-audio-film
-description: Quick reference for writing, checking and making an audio film in this folder (filmengine). Load it before writing or changing any film script, so the syntax, staging recipes and commands don't have to be looked up in Syntax.txt or old scripts.
+description: Quick reference for writing, checking and making an audio drama in this folder (filmengine). Load it before writing or changing any drama script, so the syntax, staging recipes and commands don't have to be looked up in Syntax.txt or old scripts.
 ---
 
-# Making an audio film quickly
+# Making an audio drama quickly
 
-This is a cheat sheet. AGENTS.md has the rules for every film, and the user's private rules, if they exist, are in
-`films/film notes/Quick film guide.txt`, or `Film rules.txt` if there is no quick guide. Read that first, every time, and follow it over anything here. Look a line
+This is a cheat sheet. AGENTS.md has the rules for every drama, and the user's private rules, if they exist, are in
+`audio dramas/film notes/Quick film guide.txt`, or `Film rules.txt` if there is no quick guide. Read that first, every time, and follow it over anything here. Look a line
 up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Commands (from the Bash tool, in the project folder)
 
 - First of all, in the same command that reads the quick film guide: `cmd //c "filmengine\run.bat wake-search"`. It returns at once
   and gets the sound search ready in the background, which can take most of a minute after the computer starts.
-- New folder: `cmd //c "filmengine\run.bat new <film-name>"` (never `--open`)
-- Check: `cmd //c "filmengine\run.bat check <film-name>"`. Exit 0 is fine, 1 is script problems, 2 is an engine bug.
+- New folder: `cmd //c "filmengine\run.bat new <drama-name>"` (never `--open`)
+- Check: `cmd //c "filmengine\run.bat check <drama-name>"`. Exit 0 is fine, 1 is script problems, 2 is an engine bug.
   A clean check starts fetching the voices by itself, so run it as soon as the script is written, then go over the timing.
-- Make: `cmd //c "filmengine\run.bat make <film-name>"` (never `--play` or `--ask-play`)
-- One scene: add `--scene <name or number>`. Always make the whole film before reporting.
-- Where everyone is after a script line: `cmd //c "filmengine\run.bat where <film-name> <line number>"`
+- Make: `cmd //c "filmengine\run.bat make <drama-name>"` (never `--play` or `--ask-play`)
+- One scene: add `--scene <name or number>`. Always make the whole drama before reporting.
+- Where everyone is after a script line: `cmd //c "filmengine\run.bat where <drama-name> <line number>"`
   It prints a lot. Add `| head -6` unless you need the furniture and spots.
-- Where everyone is heard at a moment of the made film, such as mid-walk: `where <film-name> --at 1:20`
+- Where everyone is heard at a moment of the made drama, such as mid-walk: `where <drama-name> --at 1:20`
 - Sounds: `cmd //c "filmengine\run.bat find-sound \"<description>\" \"<second description>\" ..."`. Send every missing
   sound in one search, each in its own quotes, and each gets its own list. `words` lists every option word. `voices-off` at the very end.
 - Python is not on PATH. Use `"$LOCALAPPDATA/Programs/Python/Python312/python.exe"`. Never run bare `python -`: it
@@ -30,15 +30,15 @@ up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Workflow
 
-1. Read the quick film guide, and only the parts of other notes it points to. Without one, read the film rules, the characters
+1. Read the quick film guide, and only the parts of other notes it points to. Without one, read the drama rules, the characters
    file and the place's notes (house or map file). Skip old scripts.
 2. Choose the title. The folder is the title in lowercase with hyphens.
-3. Plan the room: where everyone stands, where we listen from, and which spots are on clearly different sides.
-4. Write the script. Plan the music for the whole film before writing it in.
+3. Plan the room: where everyone stands, and the one place we listen from. Two people sitting together are heard side by side, near the middle.
+4. Write the script. Plan the music for the whole drama before writing it in.
 5. Check until clean. Read the "worth checking" notes it lists.
 6. Before making, go through the timing by hand: walks against the lines said during them, repeated sounds
    against the lines they must cover, music fades (a fade out ends at its stop line).
-   The check does most of this: under "Likely in the finished film" it lists sounds and lines too quiet or too loud, drawn
+   The check does most of this: under "Likely in the finished drama" it lists sounds and lines too quiet or too loud, drawn
    out walks, jumps, and sounds that go along with someone who walks off. Fix those first. Times are close, not exact,
    until the lines have been spoken.
 7. Make once. Read the timeline (`output/<Title> - timeline.txt`) and its Mix check. Remake only for a real fault.
@@ -57,7 +57,7 @@ Even voices: on                       # near and far people are about as easy to
 Mara = Emma, soft                     # cast: name = voice, styles
 Keeper = Brian
 
-[use: ready sounds]                   # shared files from films/ (actions with tested volumes)
+[use: ready sounds]                   # shared files from audio dramas/ (actions with tested volumes)
 [use: house]                          # a place file, which brings in its map
 
 Scene: The Kitchen                    # each scene becomes a chapter
@@ -79,7 +79,7 @@ Sounds and music:
 [music: piece, skip 25, volume 60, fade in 6]  # drops under each line; no duck stops that
 [stop music, fade out 6]                             # the fade ENDS here
 [ambience: name, volume 65, fade in 3, all around]
-[stop all, fade out 8]                               # put [pause 8] before it at the end of a film
+[stop all, fade out 8]                               # put [pause 8] before it at the end of a drama
 ```
 
 Actions and repeats:
@@ -96,14 +96,15 @@ Actions and repeats:
 
 ```
 [place: Kitchen]                      # a room from the map, or a new place
-[feet: Keeper, Foot_Wood_ShoesWalk]   # footsteps for the rest of the film
+[feet: Keeper, Foot_Wood_ShoesWalk]   # footsteps for the rest of the drama
 [put: Mara at front of the stove]     # no footsteps
 [put: Keeper at Mara, angle -40, distance 0.75]   # beside Mara, measured from the way she faces
+[lean: Keeper at Mara, angle -20, distance 0.3]   # a hug: slides close in 1.2 seconds, no footsteps. Lean back with -40, 0.75
 [pose: Mara, sitting]                 # standing, sitting or lying
 [face: Mara to Keeper]   [face: Mara, ahead]
 [follow: Mara]                        # listen from the middle of whichever room Mara is in; voices move
 [follow: Mara, closely]               # hear through Mara's ears; the room turns around her
-[listener: at spot]   [listener: middle]
+[listener: at spot]   [listener: middle]   [listener: between Mara and Keeper]   # the last: two people side by side, first on the left
 [move: Mara to sink]                  # walks there; the voice goes with her; finds the way through doors
 [move: Mara to sink, nowait]          # lines go on while she walks
 [emitter: kettle, sound boil, at stove, volume 40]   [start: kettle]   [stop: kettle, fade out 1]
