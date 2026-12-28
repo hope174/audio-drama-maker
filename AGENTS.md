@@ -12,11 +12,11 @@ Run every command from this folder (the one holding this file). In PowerShell, s
 with `& .\dramaengine\run.bat`. In cmd, use `dramaengine\run.bat`. From a POSIX shell, use
 `cmd //c "dramaengine\run.bat <command>"`. run.bat finds Python on its own; Python is not on PATH.
 
-1. Create the folder: `dramaengine\run.bat new <drama name>`. This makes `audio dramas/<drama-name>/` with
+1. Create the folder: `dramaengine\run.bat new <drama name>`. This makes `my dramas/<drama-name>/` with
    a starter `script.txt` and a `sounds/` folder. Never pass `--open`. It opens Notepad on the
-   user's screen. You can also create `audio dramas/<drama-name>/script.txt` yourself.
+   user's screen. You can also create `my dramas/<drama-name>/script.txt` yourself.
    The folder name must always be the drama's real title in lowercase with hyphens (the
-   `Title:` "The Old Mill" lives in `audio dramas/the-old-mill/`). Decide the title first and use it
+   `Title:` "The Old Mill" lives in `my dramas/the-old-mill/`). Decide the title first and use it
    as the drama name. If the title changes later, rename the folder to match.
 2. Write `script.txt`. `Syntax.txt` shows every kind of line with right and wrong examples;
    read it first. `Script guide.txt` explains each option in more detail.
@@ -27,7 +27,7 @@ with `& .\dramaengine\run.bat`. In cmd, use `dramaengine\run.bat`. From a POSIX 
    or someone who jumps. Fix those before making it, unless they are on purpose.
 4. Make it: `dramaengine\run.bat make <drama-name>`. Never pass `--play` or `--ask-play`. They play
    audio on the user's speakers or wait for keyboard input. The drama is written to
-   `audio dramas/<drama-name>/output/<Title>.ogg`. Dramas are always OGG: never add a `Format:` line.
+   `my dramas/<drama-name>/output/<Title>.ogg`. Dramas are always OGG: never add a `Format:` line.
    To try a change in a long drama, `dramaengine\run.bat make <drama-name> --scene <name or number>` makes just that scene in
    `output/parts`. Always make the whole drama before reporting back, because only that has a Mix check.
    Give every scene a `Scene:` line with a short, clear name: they become the chapters of the drama.
@@ -35,7 +35,7 @@ with `& .\dramaengine\run.bat`. In cmd, use `dramaengine\run.bat`. From a POSIX 
    time of every line and sound. Check the order and the gaps, and that the total length is
    sensible. It ends with a Mix check that lists sounds much louder or quieter than the
    voices, beds that may cover them, words that are hard to make out, and dead silence. Fix what it lists unless it is on purpose.
-   Don't commit dramas: `audio dramas/` is ignored on purpose, because the repository is public and the dramas are private. They are kept on this computer and in OneDrive.
+   Don't commit dramas: `my dramas/` is ignored on purpose, because the repository is public and the dramas are private. They are kept on this computer and in OneDrive.
 
 When the drama is finished and you are about to report back, run
 `dramaengine\run.bat voices-off`. The local voice software stays loaded between makes so that
@@ -63,11 +63,11 @@ fixes are quick, and this frees its memory. (It also closes itself after 5 quiet
 - Don't open `Audio Drama Maker.bat` or `dramaengine.app`. That is the window for people, and it takes
   keyboard focus from the user. Use the commands above instead.
 
-If `audio dramas/drama notes/Quick drama guide.txt` exists, read it first. It is enough for an ordinary drama, and says when to open the other files.
-Otherwise, if `audio dramas/drama notes/Drama rules.txt` exists, read that before anything else. It holds every current rule in one place
+If `drama notes/Quick drama guide.txt` exists, read it first. It is enough for an ordinary drama, and says when to open the other files.
+Otherwise, if `drama notes/Drama rules.txt` exists, read that before anything else. It holds every current rule in one place
 and names the few other files worth reading. `ready sounds.txt` beside it has ready-made actions with tested volumes.
 
-If `audio dramas/drama notes/Voices.md` exists, read it before casting. It lists the voices the user has chosen for
+If `drama notes/Voices.md` exists, read it before casting. It lists the voices the user has chosen for
 their regular characters; use those cast lines exactly, and update the file if a voice changes.
 
 These English voices are known to exist and sound distinct. Use the short name in the cast:

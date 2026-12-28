@@ -17,7 +17,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .maps import compile_map
-from .paths import FILMS_DIR
+from .paths import FILMS_DIR, NOTES_DIR
 
 MOST_LINES = 20000
 MOST_DEPTH = 20
@@ -47,9 +47,9 @@ class Action:
 
 
 def use_folders(script_path):
-    """Where shared files are looked for: beside the drama, beside its series, then the audio dramas folder."""
+    """Where shared files are looked for: beside the drama, beside its series, in the drama notes, then in the folder my dramas."""
     film = Path(script_path).resolve().parent
-    return [film, film.parent, FILMS_DIR / "drama notes", FILMS_DIR]
+    return [film, film.parent, NOTES_DIR, FILMS_DIR]
 
 
 def find_shared(name, script_path):
@@ -181,7 +181,7 @@ class Expander:
         path = find_shared(name.strip(), self.script_path) if name.strip() else None
         if path is None:
             self.problem(source, f'I can\'t find a file called "{name}". Put {name or "it"}.txt beside the script, '
-                         "or in the audio dramas folder.")
+                         "or in the folder my dramas.")
             return
         if path in self.used:
             return
@@ -199,7 +199,7 @@ class Expander:
         path = (find_shared(f"{name} map", self.script_path) or find_shared(name, self.script_path)) if name else None
         if path is None:
             self.problem(source, f'I can\'t find a map called "{name}". Put {name or "it"}.txt beside the script, '
-                         "or in the audio dramas folder.")
+                         "or in the folder my dramas.")
             return
         if path in self.used:
             return

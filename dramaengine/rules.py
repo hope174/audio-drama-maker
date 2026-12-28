@@ -48,7 +48,7 @@ def stem(name):
 
 
 def load(script_path):
-    """The rules for a drama. Dramas outside the audio dramas folder, such as the examples, only have the ones beside them."""
+    """The rules for a drama. Dramas outside the folder my dramas, such as the examples, only have the ones beside them."""
     folders = use_folders(script_path)
     if FILMS_DIR.resolve() not in Path(script_path).resolve().parents:
         folders = folders[:1]

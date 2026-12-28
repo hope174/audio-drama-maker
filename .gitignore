@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 
 # The dramas themselves stay private, on this computer only.
+my dramas/
 audio dramas/
 drama notes/
 film notes/

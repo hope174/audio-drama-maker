@@ -476,7 +476,7 @@ instead, so that only real sound files are ever used, write:
     [avoid: built-in sounds]
 Without it, the check lists each built-in sound it would play under things worth checking.
 
-To check every drama against the same rules, make a file called  Rules to check.txt  in the drama notes folder, inside
+To check every drama against the same rules, make a file called  Rules to check.txt  in the drama notes folder, beside my
 dramas. One beside a script is for that drama alone. Whatever goes against it is listed under things worth checking:
     Never say: gosh, darn*
     Never play: door-slam*, *creak*

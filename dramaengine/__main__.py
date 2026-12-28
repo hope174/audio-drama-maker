@@ -163,8 +163,8 @@ def cmd_ears(args):
 def cmd_new(args):
     script = create_film(" ".join(args.name))
     folder_name = script.parent.name
-    print(f"Made a new drama folder: audio dramas/{folder_name}")
-    print(f"Open audio dramas/{folder_name}/script.txt to write the script.")
+    print(f"Made a new drama folder: my dramas/{folder_name}")
+    print(f"Open my dramas/{folder_name}/script.txt to write the script.")
     if args.open:
         os.startfile(script)
 

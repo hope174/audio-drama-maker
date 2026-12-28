@@ -50,7 +50,7 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, target)
     shutil.copy2(BUILD / "Read me first.txt", app / "Read me first.txt")
-    (app / "audio dramas").mkdir(exist_ok=True)
+    (app / "my dramas").mkdir(exist_ok=True)
 
     zip_path = shutil.make_archive(str(DIST / f"Audio-Drama-Maker-{version}-windows"), "zip", DIST, "Audio Drama Maker")
     print(f"Made {zip_path}")

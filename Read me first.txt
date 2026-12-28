@@ -47,7 +47,7 @@ All of these are also in the menus at the top. Press Alt to reach them.
 MAKING A DRAMA WITHOUT THE WINDOW
 
 1. Double-click New audio drama.bat and type a name for your drama, such as the haunted house.
-   A new folder is made inside the audio dramas folder, and its script opens in Notepad.
+   A new folder is made inside the folder my dramas, and its script opens in Notepad.
 2. Write your script and save it. The file "Syntax.txt" shows how every kind of line
    should look, with right and wrong examples. "Script guide.txt" explains everything
    in more detail. The starter script shows the basics.
@@ -96,5 +96,5 @@ ASKING AN AI TO MAKE A DRAMA
 
 An AI helper, such as Claude, can write and make dramas in this folder too. It reads
 AGENTS.md to learn how. Just ask it something like: make a short drama about a lost dog
-who finds his way home. The drama appears in the audio dramas folder like any other, and you
+who finds his way home. The drama appears in the folder my dramas like any other, and you
 can change its script yourself afterwards.

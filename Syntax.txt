@@ -290,7 +290,7 @@ Wrong:
 MAPS
 
 A map describes a whole building in plain words, in its own text file. The engine works out every position.
-map brings in all its rooms at once. The file can be beside the script, or in the audio dramas folder.
+map brings in all its rooms at once. The file can be beside the script, or in the folder my dramas.
 [map: cottage] finds cottage map.txt or cottage.txt. Script guide.txt shows how to write one.
 Anything people use gets a place to stand, such as front of the stove.
 Right:
@@ -632,7 +632,7 @@ Wrong:
 SHARED FILES, AND THINGS TO AVOID
 
 use brings in another text file, such as house.txt, with places and actions many dramas share.
-It can be beside the script, or in the audio dramas folder. It only sets things up, so nothing is heard
+It can be beside the script, or in the folder my dramas. It only sets things up, so nothing is heard
 until the script goes to a place or does an action.
 avoid makes the check complain if a sound or style is ever used. A star means any ending.
 Right:

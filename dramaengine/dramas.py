@@ -28,7 +28,7 @@ def find_script(name):
             return script_in(FILMS_DIR / folder_name)
     names = list_films()
     close = difflib.get_close_matches(name.lower(), [n.lower() for n in names], n=1, cutoff=0.5)
-    message = f'There is no drama called "{name}" in the audio dramas folder.'
+    message = f'There is no drama called "{name}" in the folder my dramas.'
     if close:
         message += f" Did you mean {close[0]}?"
     elif names:
@@ -152,7 +152,7 @@ def describe_map(name, start=None, end=None):
     path = given if given.is_file() else find_shared(f"{name} map", FILMS_DIR / "map" / "script.txt") or find_shared(
         name, FILMS_DIR / "map" / "script.txt")
     if path is None:
-        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the audio dramas folder or in drama notes.')
+        raise FilmError(f'I can\'t find a map called "{name}". Maps are text files in the folder my dramas or in drama notes.')
     lines = read_text(path).splitlines()
     problems = []
     plan = maps.read_map(lines, lambda number, message: problems.append(ScriptProblem(number, lines[number - 1], message)))

@@ -45,7 +45,7 @@ All `.bat` files call `dramaengine\run.bat`, which finds Python and runs `python
     python -m dramaengine.check_syntax_file
     python -m unittest discover tests
 
-`<drama>` is a folder name under `audio dramas/`, a folder path, or a script path. Exit codes: 0 OK,
+`<drama>` is a folder name under `my dramas/`, a folder path, or a script path. Exit codes: 0 OK,
 1 a problem the user can fix (script, missing drama, network), 2 an engine bug.
 
 `words` prints every accepted option word straight from the parser's tables. `check_syntax_file`
@@ -111,7 +111,7 @@ example doesn't behave as labelled. Run it after any change to the script format
 
 Each render also writes `output/<title> - timeline.txt`, ending with a mix check from `mixcheck.py`
 (levels compared with the voices, what the limiter turned down, dead silence), and `lines.txt` (line ids). A file at
-`audio dramas/<drama>/voice/L012.wav` replaces generated line L012, the convention from the earlier
+`my dramas/<drama>/voice/L012.wav` replaces generated line L012, the convention from the earlier
 "bat drama" project.
 
 Effects are in `effects.py` (`EFFECTS` maps script words to functions; `position` handles angle,
@@ -181,7 +181,7 @@ tries it out in a child process, and keeps it in `%LOCALAPPDATA%\FilmEngine\stea
 
 ## Git
 
-`audio dramas/` is ignored: the repository is public and the dramas are private, so they stay on this
+`my dramas/` is ignored: the repository is public and the dramas are private, so they stay on this
 computer and in OneDrive. `examples/the-lighthouse` is a tracked example drama. `.cache/`, every
 `output/` folder and every `lines.txt` are ignored, since they can be made again. `Save my work.bat` runs `git add -A` and a dated commit.
 The remote is https://github.com/hope174/audio-drama-maker (public).

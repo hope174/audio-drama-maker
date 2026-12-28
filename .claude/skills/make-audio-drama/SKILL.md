@@ -6,7 +6,7 @@ description: Quick reference for writing, checking and making an audio drama in 
 # Making an audio drama quickly
 
 This is a cheat sheet. AGENTS.md has the rules for every drama, and the user's private rules, if they exist, are in
-`audio dramas/drama notes/Quick drama guide.txt`, or `Drama rules.txt` if there is no quick guide. Read that first, every time, and follow it over anything here. Look a line
+`drama notes/Quick drama guide.txt`, or `Drama rules.txt` if there is no quick guide. Read that first, every time, and follow it over anything here. Look a line
 up in `Syntax.txt` only when `check` complains and its suggestion isn't enough.
 
 ## Commands (from the Bash tool, in the project folder)
@@ -57,7 +57,7 @@ Even voices: on                       # near and far people are about as easy to
 Mara = Emma, soft                     # cast: name = voice, styles
 Keeper = Brian
 
-[use: ready sounds]                   # shared files from audio dramas/ (actions with tested volumes)
+[use: ready sounds]                   # shared files from my dramas/ (actions with tested volumes)
 [use: house]                          # a place file, which brings in its map
 
 Scene: The Kitchen                    # each scene becomes a chapter

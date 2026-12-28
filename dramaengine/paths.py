@@ -11,9 +11,13 @@ if getattr(sys, "frozen", False):
 else:
     ROOT = Path(__file__).resolve().parent.parent
     ENGINE_DIR = ROOT / "dramaengine"
-FILMS_DIR = ROOT / "audio dramas"
-if not FILMS_DIR.exists() and (ROOT / "films").exists():
-    FILMS_DIR = ROOT / "films"   # what it was called before December 2026
+FILMS_DIR = ROOT / "my dramas"
+for _old_name in ("audio dramas", "films"):   # what it was called before
+    if not FILMS_DIR.exists() and (ROOT / _old_name).exists():
+        FILMS_DIR = ROOT / _old_name
+NOTES_DIR = ROOT / "drama notes"
+if not NOTES_DIR.exists() and (FILMS_DIR / "drama notes").exists():
+    NOTES_DIR = FILMS_DIR / "drama notes"   # where it was before
 SHARED_SOUNDS_DIR = ROOT / "sounds"
 SOUND_FOLDERS_FILE = ROOT / "sound-folders.txt"
 EARS_FILE = ROOT / "ears.txt"   # the head chosen on this computer, made by the ears command
